@@ -160,6 +160,12 @@ export const ru: Translation = {
     seconds: '{{count}} с',
     summary: '{{language}}, «{{theme}}», игроков: {{count}}',
   },
+  chat: {
+    title: 'Чат',
+    message: 'Сообщение',
+    send: 'Отправить',
+    unknownAuthor: 'Бывший игрок',
+  },
   retry: 'Повторить',
   auth: {
     email: 'Email',
@@ -265,6 +271,7 @@ export const ru: Translation = {
     TARGET_SCORE_OUT_OF_RANGE: 'Целое число от 10 до 100',
     MAINTENANCE_MODE: 'На сервере технические работы: создать комнату пока нельзя.',
     TEAM_FULL: 'Команда заполнена: в ней 6 игроков',
+    CHAT_RATE_LIMITED: 'Слишком много сообщений. Повторите через {{seconds}} с.',
     TOO_MANY_REQUESTS: 'Слишком много попыток. Повторите через {{minutes}} мин.',
     NETWORK_ERROR: 'Нет связи с сервером. Проверьте интернет и повторите.',
     SERVER_ERROR: 'Сервер не смог ответить. Повторите чуть позже.',

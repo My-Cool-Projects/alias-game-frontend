@@ -7,6 +7,8 @@ import { PATHS } from '../../app/paths.ts';
 import { FormError } from '../../shared/forms/FormError.tsx';
 import { queryClient } from '../../shared/query-client.ts';
 import { buttonStyles } from '../../shared/ui/button-styles.ts';
+import { ChatForm } from '../chat/ChatForm.tsx';
+import { ChatLog } from '../chat/ChatLog.tsx';
 import { CopyLinkButton } from './CopyLinkButton.tsx';
 import { rememberLeft, roomQuery } from './room-queries.ts';
 import { RoomCode } from './RoomCode.tsx';
@@ -14,7 +16,7 @@ import { leaveRoom, type Room } from './rooms-api.ts';
 import { RoomSettings } from './RoomSettings.tsx';
 import { Teams } from './Teams.tsx';
 
-/** The room of the player before the game: teams and settings. */
+/** The room of the player before the game: teams, settings and the chat. */
 export function Lobby({ room, myId }: { room: Room; myId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -56,6 +58,8 @@ export function Lobby({ room, myId }: { room: Room; myId: string }) {
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] lg:gap-10">
         <div className="flex min-w-0 flex-col gap-4">
           <Teams room={room} myId={myId} />
+          <ChatLog code={code} />
+          <ChatForm code={code} />
         </div>
         <RoomSettings room={room} />
       </div>

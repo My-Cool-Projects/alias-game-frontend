@@ -159,6 +159,12 @@ export const en = {
     seconds: '{{count}} s',
     summary: '{{language}}, “{{theme}}”, players: {{count}}',
   },
+  chat: {
+    title: 'Chat',
+    message: 'Message',
+    send: 'Send',
+    unknownAuthor: 'Former player',
+  },
   retry: 'Try again',
   auth: {
     email: 'Email',
@@ -264,6 +270,7 @@ export const en = {
     TARGET_SCORE_OUT_OF_RANGE: 'A whole number from 10 to 100',
     MAINTENANCE_MODE: 'The server is under maintenance: rooms cannot be created for now.',
     TEAM_FULL: 'The team is full: it has 6 players',
+    CHAT_RATE_LIMITED: 'Too many messages. Try again in {{seconds}} s.',
     TOO_MANY_REQUESTS: 'Too many attempts. Try again in {{minutes}} min.',
     NETWORK_ERROR: 'No connection to the server. Check the internet and try again.',
     SERVER_ERROR: 'The server did not manage to answer. Try again a little later.',

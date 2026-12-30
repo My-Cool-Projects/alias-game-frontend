@@ -14,8 +14,9 @@ export function useErrorText() {
     fieldError: (code: string) => t(`errors.${isErrorCode(code) ? code : 'INVALID_VALUE'}`),
     requestError: (error: Error) => {
       const code = error instanceof ApiError ? error.code : 'SERVER_ERROR';
-      const minutes = Math.ceil(((error instanceof ApiError && error.retryAfter) || 60) / 60);
-      return t(`errors.${isErrorCode(code) ? code : 'SERVER_ERROR'}`, { minutes });
+      const seconds = Math.ceil((error instanceof ApiError && error.retryAfter) || 60);
+      const minutes = Math.ceil(seconds / 60);
+      return t(`errors.${isErrorCode(code) ? code : 'SERVER_ERROR'}`, { minutes, seconds });
     },
   };
 }

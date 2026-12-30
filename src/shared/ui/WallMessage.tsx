@@ -14,7 +14,7 @@ interface WallMessageProps {
 export function WallMessage({ author, text, tone = 'plain', index }: WallMessageProps) {
   return (
     <li
-      className={`wall-text w-fit origin-left text-[1.7rem] leading-[1.15] wrap-anywhere md:text-[2.1rem] ${TONES[tone]} ${TILTS[index % TILTS.length]}`}
+      className={`wall-text w-fit whitespace-pre-line origin-left text-[1.7rem] leading-[1.15] wrap-anywhere md:text-[2.1rem] ${TONES[tone]} ${TILTS[index % TILTS.length]}`}
     >
       <span className="opacity-85">{author}:</span> {text}
     </li>

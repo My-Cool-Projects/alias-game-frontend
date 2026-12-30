@@ -2,11 +2,12 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { startSession } from '../../shared/session/session.ts';
+import { endSession, startSession } from '../../shared/session/session.ts';
 import { keepConnected } from '../../shared/socket/game-socket.ts';
 import { fakeSocket } from '../../test/fake-socket.ts';
 import { open } from '../../test/open.tsx';
 import { answer } from '../../test/server.ts';
+import { clearChat, useChat } from '../chat/chat-store.ts';
 import { followRoom } from './live-room.ts';
 
 vi.mock('socket.io-client', async () => {
@@ -61,6 +62,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   stops.forEach((stop) => stop());
+  clearChat();
 });
 
 const receive = (event: string, payload: object) => act(() => fakeSocket.receive(event, payload));
@@ -149,5 +151,108 @@ describe('the link of the room', () => {
     await openLobby();
     await user.click(screen.getByRole('button', { name: 'Copy the link' }));
     expect(await screen.findByText(`${location.origin}/room/${CODE}`)).toBeVisible();
+  });
+});
+
+describe('the chat', () => {
+  const message = (id: string, userId: string, text: string) => ({
+    code: CODE,
+    id,
+    clientId: id,
+    userId,
+    kind: 'lobby',
+    text,
+    number: null,
+    createdAt: '2026-12-30T10:00:00Z',
+  });
+  const lines = () =>
+    within(screen.getByRole('log'))
+      .queryAllByRole('listitem')
+      .map((item) => item.textContent);
+  const field = () => screen.getByRole('textbox', { name: 'Message' });
+  const sent = () => fakeSocket.sent.filter(({ event }) => event === 'chat:message');
+
+  it('joins the history with messages that came before it', async () => {
+    await openLobby();
+    receive('chat:message', message('10', 'u2', 'third'));
+    receive('chat:history', {
+      code: CODE,
+      messages: [message('8', 'u2', 'first'), message('9', 'u1', 'second')],
+    });
+    receive('chat:message', message('10', 'u2', 'third'));
+    await waitFor(() =>
+      expect(lines()).toEqual(['Oksana: first', 'Marta: second', 'Oksana: third']),
+    );
+  });
+
+  it('keeps the names of players who left', async () => {
+    await openLobby();
+    receive('chat:history', {
+      code: CODE,
+      messages: [message('1', 'u2', 'bye'), message('2', 'u9', 'hi')],
+    });
+    receive('room:state', { ...room, version: 3, players: [room.players[0]] });
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'No team yet' })).toBeNull());
+    expect(lines()).toEqual(['Oksana: bye', 'Former player: hi']);
+  });
+
+  it('shows markup as the text it is', async () => {
+    await openLobby();
+    receive('chat:message', message('1', 'u2', '<img src=x onerror=alert(1)>'));
+    await waitFor(() => expect(lines()).toEqual(['Oksana: <img src=x onerror=alert(1)>']));
+  });
+
+  it('sends with Enter, breaks the line with Shift+Enter and clears the field', async () => {
+    await openLobby();
+    await userEvent.type(field(), '  Hello{Shift>}{Enter}{/Shift}all  {Enter}');
+    await waitFor(() => expect(field()).toHaveValue(''));
+    expect(sent()).toEqual([
+      {
+        event: 'chat:message',
+        payload: { code: CODE, clientId: expect.any(String), text: 'Hello\nall' },
+      },
+    ]);
+  });
+
+  it('does not send an empty message', async () => {
+    await openLobby();
+    await userEvent.type(field(), '   {Enter}');
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    expect(sent()).toEqual([]);
+  });
+
+  it('sends a message without an answer again as the same one', async () => {
+    await openLobby();
+    fakeSocket.answer = () => new Error('operation has timed out');
+    await userEvent.type(field(), 'Hello{Enter}');
+    expect(await screen.findByText(/No connection to the server/)).toBeVisible();
+    expect(field()).toHaveValue('Hello');
+
+    fakeSocket.answer = () => ({ ok: true });
+    await userEvent.type(field(), '{Enter}');
+    await waitFor(() => expect(field()).toHaveValue(''));
+    await userEvent.type(field(), 'Hello{Enter}');
+    await waitFor(() => expect(sent()).toHaveLength(3));
+    const ids = sent().map(({ payload }) => (payload as { clientId: string }).clientId);
+    expect(ids[1]).toBe(ids[0]);
+    expect(ids[2]).not.toBe(ids[0]);
+  });
+
+  it('says when to write again after too many messages', async () => {
+    await openLobby();
+    fakeSocket.answer = () => ({
+      ok: false,
+      code: 'CHAT_RATE_LIMITED',
+      details: { retryAfterMs: 2300 },
+    });
+    await userEvent.type(field(), 'Hello{Enter}');
+    expect(await screen.findByText('Too many messages. Try again in 3 s.')).toBeVisible();
+  });
+
+  it('is gone after a logout', async () => {
+    await openLobby();
+    receive('chat:message', message('1', 'u2', 'secret'));
+    act(() => endSession());
+    expect(useChat.getState().messages).toEqual([]);
   });
 });

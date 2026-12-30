@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { queryClient } from '../../shared/query-client.ts';
+import { clearChat } from '../chat/chat-store.ts';
 import { getMyRoom, getRoom, getThemes, type Room } from './rooms-api.ts';
 
 export const themesQuery = queryOptions({ queryKey: ['themes'], queryFn: getThemes });
@@ -48,4 +49,7 @@ export function setOnline({ userId, online }: { userId: string; online: boolean 
   });
 }
 
-export const rememberLeft = () => queryClient.setQueryData(myRoomQuery.queryKey, null);
+export function rememberLeft(): void {
+  queryClient.setQueryData(myRoomQuery.queryKey, null);
+  clearChat();
+}

@@ -160,6 +160,12 @@ export const uk: Translation = {
     seconds: '{{count}} с',
     summary: '{{language}}, «{{theme}}», гравців: {{count}}',
   },
+  chat: {
+    title: 'Чат',
+    message: 'Повідомлення',
+    send: 'Надіслати',
+    unknownAuthor: 'Колишній гравець',
+  },
   retry: 'Повторити',
   auth: {
     email: 'Email',
@@ -265,6 +271,7 @@ export const uk: Translation = {
     TARGET_SCORE_OUT_OF_RANGE: 'Ціле число від 10 до 100',
     MAINTENANCE_MODE: 'На сервері технічні роботи: створити кімнату поки не можна.',
     TEAM_FULL: 'Команда заповнена: у ній 6 гравців',
+    CHAT_RATE_LIMITED: 'Забагато повідомлень. Повторіть через {{seconds}} с.',
     TOO_MANY_REQUESTS: 'Забагато спроб. Повторіть через {{minutes}} хв.',
     NETWORK_ERROR: 'Немає зв’язку з сервером. Перевірте інтернет і повторіть.',
     SERVER_ERROR: 'Сервер не зміг відповісти. Повторіть трохи пізніше.',

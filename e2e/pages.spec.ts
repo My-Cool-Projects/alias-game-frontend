@@ -79,7 +79,7 @@ async function expectFit(page: Page, paths: string[]) {
       const faults = await page.evaluate(() => {
         const found: string[] = [];
         for (const element of document.querySelectorAll(
-          'h1, h2, p, li, dd, a, button, input, select, legend, label',
+          'h1, h2, p, li, dd, a, button, input, select, legend, label, textarea',
         )) {
           const box = element.getBoundingClientRect();
           if (box.left < -1 || box.right > innerWidth + 1) {
