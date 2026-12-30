@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 import { FormError } from '../../shared/forms/FormError.tsx';
 import { buttonStyles } from '../../shared/ui/button-styles.ts';
+import { Notice } from '../../shared/ui/Notice.tsx';
 import { Panel } from '../../shared/ui/Panel.tsx';
+import { useRemoved } from './removed.ts';
 import { rememberEntered } from './room-queries.ts';
 import { RoomCode } from './RoomCode.tsx';
 import { joinRoom, type Room } from './rooms-api.ts';
@@ -13,10 +15,14 @@ import { RoomSettings } from './RoomSettings.tsx';
 export function RoomInvitation({ room }: { room: Room }) {
   const { t } = useTranslation();
   const join = useMutation({ mutationFn: () => joinRoom(room.code), onSuccess: rememberEntered });
+  const isRemoved = useRemoved(({ from }) => from) === room.code;
   return (
     <div className="grid flex-1 content-start gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,29rem)] md:content-center md:items-center md:gap-10">
       <RoomCode code={room.code} />
       <div className="flex min-w-0 flex-col gap-4">
+        <div aria-live="polite" className="relative z-2 empty:hidden">
+          {isRemoved && <Notice tone="warning">{t('lobby.room.removed')}</Notice>}
+        </div>
         <RoomSettings room={room} />
         <Panel title={t('lobby.room.players')}>
           <p className="wrap-anywhere">{room.players.map(({ nickname }) => nickname).join(', ')}</p>

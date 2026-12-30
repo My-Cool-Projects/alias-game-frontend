@@ -42,6 +42,7 @@ export const roomBody = z.object({
   theme: z.object({ id: z.number(), titles }),
   roundSeconds: z.number(),
   targetScore: z.number(),
+  status: z.enum(['lobby', 'playing']),
   hostId: z.string(),
   /** Goes up with every change: a snapshot with a lower one is older. */
   version: z.number(),

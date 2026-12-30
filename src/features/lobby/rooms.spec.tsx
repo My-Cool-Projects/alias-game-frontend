@@ -27,8 +27,8 @@ const room = {
   theme: travel,
   roundSeconds: 60,
   targetScore: 30,
-  hostId: 'u1',
   status: 'lobby',
+  hostId: 'u1',
   version: 1,
   players: [marta],
 };

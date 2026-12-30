@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { LANGUAGES } from '../../i18n/languages.ts';
 import { buttonStyles } from './button-styles.ts';
 import { Chevron } from './Chevron.tsx';
+import { MENU, MENU_ITEM } from './menu-styles.ts';
 
 /** The language of the interface. The words of a game have their own, set in its room. */
 export function LanguageMenu() {
@@ -20,12 +21,7 @@ export function LanguageMenu() {
         <Chevron />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content
-          align="end"
-          sideOffset={8}
-          collisionPadding={8}
-          className="z-10 max-h-(--radix-dropdown-menu-content-available-height) min-w-52 overflow-y-auto rounded-[1.25rem] bg-panel p-2 shadow-[0_1rem_2rem_rgb(0_0_0/0.45)] ring-2 ring-line"
-        >
+        <DropdownMenu.Content align="end" sideOffset={8} collisionPadding={8} className={MENU}>
           <DropdownMenu.RadioGroup
             value={current.code}
             onValueChange={(code) => void i18n.changeLanguage(code)}
@@ -35,7 +31,7 @@ export function LanguageMenu() {
                 key={code}
                 value={code}
                 lang={code}
-                className="flex min-h-12 cursor-pointer items-center justify-between gap-4 rounded-[0.85rem] px-4 font-bold outline-none data-highlighted:inset-ring-2 data-highlighted:inset-ring-chalk data-[state=checked]:bg-sun data-[state=checked]:text-wall data-[state=checked]:data-highlighted:inset-ring-wall"
+                className={`${MENU_ITEM} data-[state=checked]:bg-sun data-[state=checked]:text-wall data-[state=checked]:data-highlighted:inset-ring-wall`}
               >
                 {name}
                 <span aria-hidden className="uppercase">
