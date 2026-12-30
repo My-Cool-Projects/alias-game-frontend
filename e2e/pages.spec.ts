@@ -86,6 +86,9 @@ async function expectFit(page: Page, paths: string[]) {
           if (box.left < -1 || box.right > innerWidth + 1) {
             found.push(`outside: ${element.textContent}`);
           }
+          if (element.matches('h2, p') && element.scrollWidth > element.clientWidth + 1) {
+            found.push(`wider than its box: ${element.textContent}`);
+          }
           if (element.matches('a, button') && box.height < 40) {
             found.push(`too small: ${element.textContent}`);
           }

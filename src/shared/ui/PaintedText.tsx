@@ -1,9 +1,9 @@
 import { Fragment } from 'react';
 
 const SIZES = {
-  full: 'text-[length:var(--paint)]',
-  word: 'text-[length:calc(var(--paint)*0.85)]',
-  section: 'text-[length:calc(var(--paint)*0.6)]',
+  full: 'var(--paint)',
+  word: 'calc(var(--paint) * 0.85)',
+  section: 'calc(var(--paint) * 0.6)',
 };
 
 /** Where paint drips from a letter, in em. Each letter drips once per text. */
@@ -20,7 +20,20 @@ interface PaintedTextProps {
   as?: 'h1' | 'h2' | 'p';
   size?: keyof typeof SIZES;
   drips?: boolean;
+  /**
+   * For a text that can be anything: its longest word fits the width. Needs a parent with
+   * `@container` as wide as the text may be.
+   */
+  fit?: boolean;
 }
+
+/** The width of a wide letter with its space, in em. */
+const LETTER_WIDTH = 0.8;
+
+const fitSize = (text: string, size: string) => {
+  const longest = Math.max(...text.split(/\s+/).map((word) => word.length));
+  return `min(${size}, 100cqi / ${longest * LETTER_WIDTH})`;
+};
 
 /** Text sprayed on the wall. It must be a direct part of the page, not of a panel: see Wall. */
 export function PaintedText({
@@ -28,11 +41,13 @@ export function PaintedText({
   as: Tag = 'h1',
   size = 'full',
   drips = true,
+  fit = false,
 }: PaintedTextProps) {
   const letters = Array.from(children);
   return (
     <Tag
-      className={`w-fit max-w-full -rotate-3 leading-[1.05] drop-shadow-[0.05em_0.05em_0_var(--color-ink)] ${SIZES[size]}`}
+      className="w-fit max-w-full -rotate-3 leading-[1.05] drop-shadow-[0.05em_0.05em_0_var(--color-ink)]"
+      style={{ fontSize: fit ? fitSize(children, SIZES[size]) : SIZES[size] }}
     >
       <span className="sr-only">{children}</span>
       <span aria-hidden className="wall-text paint-fill block px-[0.06em] pt-[0.12em]">
