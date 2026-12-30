@@ -99,6 +99,12 @@ export const en = {
       ],
     },
   },
+  connection: {
+    lost: 'Reconnecting… Nothing can be sent for now.',
+    outdated: 'The game has been updated. Reload the page to go on.',
+    maintenance:
+      'Maintenance: new rooms and games do not start for now. Running games can be finished.',
+  },
   home: {
     title: 'Alias Online',
     headline: 'Shall we play?',
@@ -111,6 +117,8 @@ export const en = {
     create: 'Create a room',
     myRoom: 'You are in room {{code}}',
     back: 'Back to the room',
+    break: 'Break time',
+    createLater: 'You can create a room after the maintenance.',
     account: 'Your account',
     logout: 'Log out',
   },

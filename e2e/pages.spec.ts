@@ -50,6 +50,8 @@ const ANSWERS: Record<string, unknown> = {
 /** Signs a player in without a backend. */
 async function signIn(page: Page) {
   await page.addInitScript(() => localStorage.setItem('alias.signedIn', '1'));
+  // A socket that nobody answers: the layout does not need one.
+  await page.routeWebSocket(/socket\.io/, () => {});
   await page.route('**/api/v1/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/v1/', '');
     return route.fulfill({ json: ANSWERS[path] });

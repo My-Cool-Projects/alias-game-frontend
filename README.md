@@ -14,7 +14,7 @@ npm install
 npm run dev        # http://localhost:5173, where the links in the backend's emails lead
 ```
 
-The dev and preview servers pass `/api` on to the backend at
+The dev and preview servers pass `/api` and `/socket.io` on to the backend at
 `http://localhost:3000`; set `BACKEND_URL` in `.env.local` (see
 `.env.example`) to change it. In production a proxy must do the same, as the
 app calls its own origin. The emails of a local backend are in Mailpit,
@@ -37,7 +37,7 @@ npm run build
 src/
 ├─ app/        router, layout, not found and error pages
 ├─ features/   one folder per part of the product: landing, rules, auth, home, lobby
-├─ shared/     used by several features: UI, forms, API client, session
+├─ shared/     used by several features: UI, forms, API client, session, socket
 ├─ i18n/       languages and their texts
 └─ assets/     the wall font
 ```
@@ -51,6 +51,15 @@ Sizes are in `rem`, and the root font size grows with the screen up to 8K.
 token is an HttpOnly cookie. Send a player's requests with `sendAsPlayer()`: it
 renews the token when it has expired. Never call `/auth/refresh` elsewhere: the
 backend takes two refreshes with one cookie for a theft and ends the session.
+
+## Socket
+
+`src/shared/socket/game-socket.ts` holds the one connection of the app, open
+while a player is signed in. It comes back by itself after a break, and replaces
+an expired access token. Listen with `onServerEvent()` and send with
+`sendEvent()`, which throws refusals as the REST client does and never sends
+during a break. The backend describes the events in `docs/socket-events.md`.
+Tests play the server with `src/test/fake-socket.ts`.
 
 The error codes of the API are the keys of `errors` in the locales.
 

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Link, Outlet, ScrollRestoration } from 'react-router';
 
 import { useSession } from '../shared/session/session.ts';
+import { ConnectionNotice } from '../shared/socket/ConnectionNotice.tsx';
 import { ButtonLink } from '../shared/ui/ButtonLink.tsx';
 import { LanguageMenu } from '../shared/ui/LanguageMenu.tsx';
 import { Wall } from '../shared/ui/Wall.tsx';
@@ -29,6 +30,7 @@ export function RootLayout() {
           </ButtonLink>
         )}
       </header>
+      <ConnectionNotice />
       <main className="flex flex-1 flex-col gap-5">
         <Outlet />
       </main>

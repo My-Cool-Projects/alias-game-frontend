@@ -19,7 +19,7 @@ import { languageName, useThemeTitle } from './use-room-text.ts';
 const isMissing = (error: Error | null) =>
   error instanceof ApiError && (error.status === 404 || error.code === 'VALIDATION_FAILED');
 
-/** The room as it was when the page opened. The live lobby over the socket replaces this page. */
+/** The settings and players of a room. The lobby with the teams replaces this page. */
 export function RoomPage() {
   const { t } = useTranslation();
   const code = useParams()['code']!.toUpperCase();

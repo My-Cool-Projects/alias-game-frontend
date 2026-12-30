@@ -12,7 +12,7 @@ import { restoreSession, takeSessionEnd, useSession } from '../shared/session/se
 import { Wall } from '../shared/ui/Wall.tsx';
 import { ErrorPage } from './ErrorPage.tsx';
 import { NotFoundPage } from './NotFoundPage.tsx';
-import { loginPath, PATHS } from './paths.ts';
+import { loginPath, NOTICE_PARAM, PATHS } from './paths.ts';
 import { RootLayout } from './RootLayout.tsx';
 import { StartPage } from './StartPage.tsx';
 
@@ -35,7 +35,9 @@ const guestLoader: LoaderFunction = async ({ url }) => {
   // When the server cannot be asked, the form opens and reports it itself.
   await restoreSession().catch(() => {});
   const endedBy = takeSessionEnd();
-  if (endedBy && url.pathname === PATHS.login) return redirect(loginPath(endedBy));
+  // A notice in the address already says why, and more exactly.
+  const isPlainLogin = url.pathname === PATHS.login && !url.searchParams.has(NOTICE_PARAM);
+  if (endedBy && isPlainLogin) return redirect(loginPath(endedBy));
   return useSession.getState().status === 'player' ? redirect(PATHS.home) : null;
 };
 
