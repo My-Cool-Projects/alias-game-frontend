@@ -36,7 +36,7 @@ const room = {
   targetScore: 30,
   status: 'playing',
   hostId: 'u2',
-  rules: { guessPoints: 1, skipLimit: 3, skipPenalty: 1 },
+  rules: { guessPoints: 1, skipLimit: 3, skipPenalty: 1, streakLength: 5, streakBonus: 1 },
   version: 5,
   players,
 };

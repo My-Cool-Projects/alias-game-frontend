@@ -16,7 +16,9 @@ const CODE = 'K7P2QX9M';
 /** Rooms with a running game by who explains: the player, their team, the other team. */
 const GAMES: Record<string, string> = { EXPLA234: 'u1', GUESS234: 'u3', WATCH234: 'u2' };
 const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH'];
-const GAME_PATHS = Object.keys(GAMES).map((code) => `/room/${code}`);
+/** Rooms after a round. */
+const RESULTS = ['SUMMA234'];
+const GAME_PATHS = [...Object.keys(GAMES), ...RESULTS].map((code) => `/room/${code}`);
 
 const LONG_TITLE = 'Путешествия и приключения';
 const TITLES = { en: 'Travel and adventures', ru: LONG_TITLE, uk: 'Подорожі та пригоди' };
@@ -28,7 +30,7 @@ const ROOM = {
   targetScore: 30,
   status: 'lobby',
   hostId: 'u1',
-  rules: { guessPoints: 1, skipLimit: 3, skipPenalty: 1 },
+  rules: { guessPoints: 1, skipLimit: 3, skipPenalty: 1, streakLength: 5, streakBonus: 1 },
   version: 1,
   players: Array.from({ length: 12 }, (_, index) => ({
     userId: `u${index + 1}`,
@@ -50,7 +52,10 @@ const ANSWERS: Record<string, unknown> = {
   // Seen from outside.
   'rooms/ABCDEFGH': { ...ROOM, code: 'ABCDEFGH', players: ROOM.players.slice(1) },
   ...Object.fromEntries(
-    Object.keys(GAMES).map((code) => [`rooms/${code}`, { ...ROOM, code, status: 'playing' }]),
+    [...Object.keys(GAMES), ...RESULTS].map((code) => [
+      `rooms/${code}`,
+      { ...ROOM, code, status: 'playing' },
+    ]),
   ),
   themes: Array.from({ length: 12 }, (_, index) => ({
     id: index + 1,
@@ -115,6 +120,29 @@ const message = (code: string, id: number) => ({
   number: 12,
 });
 
+const resultEvents = (code: string) => {
+  // Team 1 explained round 12, the next one is of team 2.
+  const [[event, state]] = gameEvents(code) as [[string, { round: object }]];
+  const results = ['guessed', 'skipped', 'guessed', 'guessed', 'expired'];
+  const next = { number: 13, teamNo: 2, explainerId: 'u2', status: 'ready', endsAt: null };
+  return [
+    [event, { ...state, round: { ...state.round, teamNo: 1, explainerId: 'u1' } }],
+    [
+      'round:ended',
+      {
+        code,
+        number: 12,
+        reason: 'explainerGone',
+        teamNo: 1,
+        explainerId: 'u1',
+        words: WORDS.map((text, index) => ({ text, result: results[index] })),
+        points: 2,
+      },
+    ],
+    ['game:state', { ...state, version: 2, round: { ...state.round, ...next } }],
+  ];
+};
+
 /** As much of Socket.IO's server as a client needs to connect. It answers nothing. */
 function serveSocket(socket: WebSocketRoute, code: string) {
   const open = { sid: 's', upgrades: [], pingInterval: 60_000, pingTimeout: 60_000 };
@@ -122,8 +150,10 @@ function serveSocket(socket: WebSocketRoute, code: string) {
   socket.onMessage((message) => {
     if (!String(message).startsWith('40/v1/game')) return;
     socket.send('40/v1/game,{"sid":"n"}');
-    if (!GAMES[code]) return;
-    for (const event of gameEvents(code)) socket.send(`42/v1/game,${JSON.stringify(event)}`);
+    const isResult = RESULTS.includes(code);
+    if (!GAMES[code] && !isResult) return;
+    for (const event of isResult ? resultEvents(code) : gameEvents(code))
+      socket.send(`42/v1/game,${JSON.stringify(event)}`);
   });
 }
 
@@ -150,6 +180,9 @@ async function expectFit(page: Page, paths: string[]) {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       // An answer the app cannot read gives a page that fits too, but the wrong one.
       await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
+      if (RESULTS.some((code) => path.endsWith(code))) {
+        await expect(page.locator('main button:visible')).toHaveCount(1);
+      }
       if (GAMES[path.replace('/room/', '')]) {
         await expect(page.getByRole('timer')).toBeVisible();
         await expect(page.getByText('+1')).toHaveCount(WORDS.length);
@@ -162,6 +195,7 @@ async function expectFit(page: Page, paths: string[]) {
         for (const element of document.querySelectorAll(
           'h1, h2, p, li, dd, a, button, input, select, legend, label, textarea',
         )) {
+          if (!element.checkVisibility()) continue;
           const box = element.getBoundingClientRect();
           if (box.left < -1 || box.right > innerWidth + 1) {
             found.push(`outside: ${element.textContent}`);
