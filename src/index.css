@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Alias Wall';
+  src: url('./assets/fonts/alias-wall.woff2') format('woff2');
+  font-display: swap;
+}
+
+@theme {
+  /* Only the colours of the design exist: the default palette is switched off. */
+  --color-*: initial;
+  --color-wall: #3c3c3b;
+  --color-panel: #262625;
+  --color-chalk: #ebebd3;
+  --color-chalk-dim: #dcdccb;
+  --color-line: #8b8b84;
+  --color-ring-off: #555553;
+  --color-sun: #f5d547;
+  --color-orange: #f0a04f;
+  --color-berry: #db3069;
+  --color-ink: #1446a0;
+  --color-pink: #f58fb0;
+  --color-sky: #9db8f2;
+
+  --font-sans: 'Manrope Variable', sans-serif;
+  --font-wall: 'Alias Wall', Impact, sans-serif;
+
+  --breakpoint-*: initial;
+  --breakpoint-md: 50rem;
+  --breakpoint-lg: 75rem;
+}
+
+@layer base {
+  :root {
+    /* The size of painted headlines. */
+    --paint: 3.3rem;
+
+    @media (width >= theme(--breakpoint-md)) {
+      --paint: 5rem;
+    }
+
+    @media (width >= theme(--breakpoint-lg)) {
+      --paint: 7rem;
+    }
+  }
+
+  html {
+    /* Everything is sized in rem, so the page grows with the screen up to 8K. */
+    font-size: clamp(1rem, 0.5rem + 0.5556vw, 4rem);
+    background: var(--color-wall);
+  }
+
+  body {
+    color: var(--color-chalk);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    font-weight: 500;
+    line-height: 1.45;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-chalk);
+    outline-offset: 3px;
+  }
+}
+
+@utility wall-text {
+  font-family: var(--font-wall);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+@utility paint-fill {
+  background: linear-gradient(100deg, var(--color-sun), #ec8a55 50%, #f0688f);
+  background-clip: text;
+  color: transparent;
+}
+
+@utility wall-glow {
+  background:
+    radial-gradient(
+      42em 30em at 22% 25%,
+      --alpha(var(--color-ink) / 75%),
+      --alpha(var(--color-ink) / 0%)
+    ),
+    radial-gradient(
+      40em 28em at 82% 80%,
+      --alpha(var(--color-berry) / 50%),
+      --alpha(var(--color-berry) / 0%)
+    );
+}
