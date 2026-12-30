@@ -5,15 +5,18 @@ import { defineConfig } from 'vitest/config';
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const { BACKEND_URL = 'http://localhost:3000' } = loadEnv(mode, process.cwd(), 'BACKEND_');
+  // Described in .env.example. An empty value means the default one.
+  const env = loadEnv(mode, process.cwd(), ['BACKEND_', 'WEB_']);
+  const backendUrl = env['BACKEND_URL'] || 'http://localhost:3000';
   return {
     plugins: [react(), tailwindcss()],
     server: {
       // The links in the backend's emails lead to this port, so do not fall back to another one.
-      port: 5173,
+      port: Number(env['WEB_PORT'] || 5173),
       strictPort: true,
+      host: env['WEB_HOST'] || 'localhost',
       // The app calls its own origin, as behind the production proxy. Preview uses this too.
-      proxy: { '/api': BACKEND_URL, '/socket.io': { target: BACKEND_URL, ws: true } },
+      proxy: { '/api': backendUrl, '/socket.io': { target: backendUrl, ws: true } },
     },
     test: {
       environment: 'jsdom',

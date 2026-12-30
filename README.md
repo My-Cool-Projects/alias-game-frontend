@@ -15,10 +15,12 @@ npm run dev        # http://localhost:5173, where the links in the backend's ema
 ```
 
 The dev and preview servers pass `/api` and `/socket.io` on to the backend at
-`http://localhost:3000`; set `BACKEND_URL` in `.env.local` (see
-`.env.example`) to change it. In production a proxy must do the same, as the
-app calls its own origin. The emails of a local backend are in Mailpit,
+`http://localhost:3000`. In production a proxy must do the same, as the app
+calls its own origin. The emails of a local backend are in Mailpit,
 http://localhost:8025.
+
+To change the address of the backend or the ports, copy `.env.example` to
+`.env`.
 
 ## Checks
 
