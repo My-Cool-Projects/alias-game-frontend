@@ -231,7 +231,7 @@ async function expectFit(page: Page, paths: string[], language: string, isPlayer
     await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
     if (RESULTS.some((code) => path.endsWith(code))) {
       await expect(page.locator('main').locator('a:visible, button:visible')).toHaveCount(
-        path.endsWith('PAUSE234') ? 2 : 1,
+        path.endsWith('SUMMA234') ? 1 : 2,
       );
     }
     if (path === '/profile') await expect(page.locator('main dd')).toHaveCount(6);

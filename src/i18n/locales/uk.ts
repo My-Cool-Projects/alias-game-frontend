@@ -237,6 +237,7 @@ export const uk: Translation = {
     },
     endMissed: 'Гра закінчилася, поки ви були не в мережі.',
     toLobby: 'Повернутися в лобі',
+    myStats: 'Моя статистика',
   },
   chat: {
     title: 'Чат',

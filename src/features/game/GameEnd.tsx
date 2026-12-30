@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PageFrame } from '../../app/PageFrame.tsx';
+import { PATHS } from '../../app/paths.ts';
 import { FormError } from '../../shared/forms/FormError.tsx';
 import { buttonStyles } from '../../shared/ui/button-styles.ts';
+import { ButtonLink } from '../../shared/ui/ButtonLink.tsx';
 import { PaintedText } from '../../shared/ui/PaintedText.tsx';
 import { useChat } from '../chat/chat-store.ts';
 import type { Room } from '../lobby/rooms-api.ts';
@@ -106,9 +108,14 @@ export function GameEnd({ ended, room, myId }: GameEndProps) {
             ? t(`game.endings.${reason}`)
             : t('game.winners', { number: winnerTeam, players: winners })}
         </p>
-        <button type="button" onClick={closeResults} className={buttonStyles()}>
-          {t('game.toLobby')}
-        </button>
+        <div className="flex flex-wrap justify-center gap-3">
+          <button type="button" onClick={closeResults} className={buttonStyles()}>
+            {t('game.toLobby')}
+          </button>
+          <ButtonLink to={PATHS.profile} variant="light">
+            {t('game.myStats')}
+          </ButtonLink>
+        </div>
       </div>
     </PageFrame>
   );

@@ -237,6 +237,7 @@ export const ru: Translation = {
     },
     endMissed: 'Игра закончилась, пока вы были не в сети.',
     toLobby: 'Вернуться в лобби',
+    myStats: 'Моя статистика',
   },
   chat: {
     title: 'Чат',

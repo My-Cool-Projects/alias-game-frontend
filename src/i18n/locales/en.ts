@@ -240,6 +240,7 @@ export const en = {
     },
     endMissed: 'The game ended while you were offline.',
     toLobby: 'Back to the lobby',
+    myStats: 'My statistics',
   },
   chat: {
     title: 'Chat',
