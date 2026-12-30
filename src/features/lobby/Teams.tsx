@@ -7,11 +7,7 @@ import { buttonStyles } from '../../shared/ui/button-styles.ts';
 import { PlayerList } from './PlayerList.tsx';
 import type { HostAction } from './PlayerMenu.tsx';
 import { TEAM_MAX_PLAYERS, TEAMS, type Room, type TeamNumber } from './rooms-api.ts';
-
-const COLORS: Record<TeamNumber, string> = {
-  1: 'from-ink to-violet',
-  2: 'from-plum to-rose',
-};
+import { TEAM_COLORS } from './team-colors.ts';
 
 type Action = { event: 'team:join'; teamNo: TeamNumber } | { event: HostAction; userId: string };
 
@@ -31,13 +27,12 @@ export function Teams({ room, myId }: { room: Room; myId: string }) {
         {TEAMS.map((teamNo) => {
           const players = room.players.filter((player) => player.teamNo === teamNo);
           const isMine = players.some(({ userId }) => userId === myId);
-          const canMove = !isMine && room.status === 'lobby';
           const isFull = players.length >= TEAM_MAX_PLAYERS;
           return (
             <section
               key={teamNo}
               aria-labelledby={`team-${teamNo}`}
-              className={`relative z-2 flex min-w-0 flex-col gap-3 rounded-3xl bg-linear-100 p-4.5 text-chalk ${COLORS[teamNo]}`}
+              className={`relative z-2 flex min-w-0 flex-col gap-3 rounded-3xl bg-linear-100 p-4.5 text-chalk ${TEAM_COLORS[teamNo]}`}
             >
               <div className="flex justify-between gap-2">
                 <h2 id={`team-${teamNo}`} className="text-[1.2rem] leading-tight font-extrabold">
@@ -49,8 +44,8 @@ export function Teams({ room, myId }: { room: Room; myId: string }) {
               </div>
               <PlayerList room={room} players={players} myId={myId} onHostAction={onHostAction} />
               {isMine && <p>{t('lobby.myTeam')}</p>}
-              {canMove && isFull && <p>{t('errors.TEAM_FULL')}</p>}
-              {canMove && !isFull && (
+              {!isMine && isFull && <p>{t('errors.TEAM_FULL')}</p>}
+              {!isMine && !isFull && (
                 <button
                   type="button"
                   aria-label={t('lobby.joinTeam', { number: teamNo })}

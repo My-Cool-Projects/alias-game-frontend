@@ -13,8 +13,7 @@ interface PlayerListProps {
 
 export function PlayerList({ room, players, myId, onHostAction }: PlayerListProps) {
   const { t } = useTranslation();
-  // Host rights end when the game starts.
-  const isManaged = room.hostId === myId && room.status === 'lobby';
+  const isManaged = room.hostId === myId;
   return (
     <ul className="flex flex-col gap-2">
       {players.map((player) => {

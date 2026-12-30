@@ -10,6 +10,7 @@ import { LoadState } from '../../shared/LoadState.tsx';
 import { useProfile } from '../../shared/session/use-profile.ts';
 import { Panel } from '../../shared/ui/Panel.tsx';
 import { useDocumentTitle } from '../../shared/use-document-title.ts';
+import { Game } from '../game/Game.tsx';
 import { Lobby } from './Lobby.tsx';
 import { roomQuery } from './room-queries.ts';
 import { RoomInvitation } from './RoomInvitation.tsx';
@@ -17,7 +18,7 @@ import { RoomInvitation } from './RoomInvitation.tsx';
 const isMissing = (error: Error | null) =>
   error instanceof ApiError && (error.status === 404 || error.code === 'VALIDATION_FAILED');
 
-/** `/room/:code`: the lobby for a player of the room, an invitation for anyone else. */
+/** `/room/:code`: the lobby or the running game for a player of the room, an invitation for anyone else. */
 export function RoomPage() {
   const { t } = useTranslation();
   const code = useParams()['code']!.toUpperCase();
@@ -54,7 +55,8 @@ export function RoomPage() {
 
   const myId = profile.data.id;
   if (room.data.players.some(({ userId }) => userId === myId)) {
-    return <Lobby room={room.data} myId={myId} />;
+    const Screen = room.data.status === 'playing' ? Game : Lobby;
+    return <Screen room={room.data} myId={myId} />;
   }
   return (
     <PageFrame header={<SiteHeader />}>

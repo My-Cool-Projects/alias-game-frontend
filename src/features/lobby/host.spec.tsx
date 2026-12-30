@@ -35,6 +35,7 @@ const room = {
   targetScore: 30,
   status: 'lobby',
   hostId: 'u1',
+  rules: { skipLimit: 3, skipPenalty: 1 },
   version: 2,
   players: [
     player('u1', 'Marta', 1),
@@ -273,13 +274,5 @@ describe('the start of the game', () => {
     fakeSocket.answer = () => ({ ok: false, code: 'NO_WORDS' });
     await userEvent.click(startButton());
     expect(await screen.findByText(/has no words for this theme/)).toBeVisible();
-  });
-
-  it('fixes the teams and the settings', async () => {
-    await openLobby();
-    receive('room:state', { ...room, version: 3, status: 'playing' });
-    expect(await screen.findByText(/The game is on/)).toBeVisible();
-    expect(screen.queryByLabelText('Game language')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Actions|^Join team/ })).toBeNull();
   });
 });
