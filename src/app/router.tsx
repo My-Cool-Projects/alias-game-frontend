@@ -8,6 +8,7 @@ import {
 
 import { RulesPage } from '../features/rules/RulesPage.tsx';
 import { queryClient } from '../shared/query-client.ts';
+import { keepInvitation } from '../shared/session/invitation.ts';
 import { restoreSession, takeSessionEnd, useSession } from '../shared/session/session.ts';
 import { Wall } from '../shared/ui/Wall.tsx';
 import { ErrorPage } from './ErrorPage.tsx';
@@ -28,6 +29,13 @@ const playerLoader: LoaderFunction = async () => {
   const endedBy = takeSessionEnd();
   if (endedBy) return redirect(loginPath(endedBy));
   return useSession.getState().status === 'player' ? null : redirect(PATHS.login);
+};
+
+/** The link of a room is often the first thing a new player opens: they come back to it later. */
+const roomLoader: LoaderFunction = async (args) => {
+  const answer: unknown = await playerLoader(args);
+  if (answer && args.params['code']) keepInvitation(args.params['code']);
+  return answer;
 };
 
 /** For pages that make no sense to a signed-in player. */
@@ -54,13 +62,6 @@ export const routes: RouteObject[] = [
         loader: playerLoader,
         lazy: async () => ({
           Component: (await import('../features/lobby/CreateRoomPage.tsx')).CreateRoomPage,
-        }),
-      },
-      {
-        path: PATHS.room,
-        loader: playerLoader,
-        lazy: async () => ({
-          Component: (await import('../features/lobby/RoomPage.tsx')).RoomPage,
         }),
       },
       {
@@ -105,6 +106,16 @@ export const routes: RouteObject[] = [
       },
       { path: '*', Component: NotFoundPage },
     ],
+  },
+  // Outside the common layout: a lobby has a header of its own.
+  {
+    path: PATHS.room,
+    loader: roomLoader,
+    ErrorBoundary: ErrorPage,
+    HydrateFallback: () => <Wall>{null}</Wall>,
+    lazy: async () => ({
+      Component: (await import('../features/lobby/RoomPage.tsx')).RoomPage,
+    }),
   },
 ];
 

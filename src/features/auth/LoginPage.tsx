@@ -2,12 +2,13 @@ import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router';
 
-import { isLoginNotice, NOTICE_PARAM, PATHS } from '../../app/paths.ts';
+import { isLoginNotice, NOTICE_PARAM, PATHS, roomPath } from '../../app/paths.ts';
 import { ApiError } from '../../shared/api/api-error.ts';
 import { FormError } from '../../shared/forms/FormError.tsx';
 import { SubmitButton } from '../../shared/forms/SubmitButton.tsx';
 import { TextField } from '../../shared/forms/TextField.tsx';
 import { useApiForm } from '../../shared/forms/use-api-form.ts';
+import { takeInvitation } from '../../shared/session/invitation.ts';
 import { buttonStyles } from '../../shared/ui/button-styles.ts';
 import { Notice } from '../../shared/ui/Notice.tsx';
 import { TextLink } from '../../shared/ui/TextLink.tsx';
@@ -26,7 +27,10 @@ export function LoginPage() {
     schema: loginSchema,
     defaultValues: { email: '', password: '' },
     send: login,
-    onSuccess: () => void navigate(PATHS.home, { replace: true }),
+    onSuccess: () => {
+      const invitedTo = takeInvitation();
+      void navigate(invitedTo ? roomPath(invitedTo) : PATHS.home, { replace: true });
+    },
   });
   const { errors } = form.formState;
 

@@ -13,7 +13,7 @@ const SCREENS = [
 const PATHS = ['/', '/rules', '/nowhere', '/login', '/register', '/forgot', '/reset?token=x'];
 
 const CODE = 'K7P2QX9M';
-const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`];
+const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH'];
 
 const LONG_TITLE = 'Путешествия и приключения';
 const TITLES = { en: 'Travel and adventures', ru: LONG_TITLE, uk: 'Подорожі та пригоди' };
@@ -24,9 +24,11 @@ const ROOM = {
   roundSeconds: 60,
   targetScore: 30,
   hostId: 'u1',
+  version: 1,
   players: Array.from({ length: 12 }, (_, index) => ({
     userId: `u${index + 1}`,
     nickname: `Player_with_name_${10 + index}`,
+    teamNo: [1, 2, null][index % 3],
   })),
 };
 const ANSWERS: Record<string, unknown> = {
@@ -40,6 +42,8 @@ const ANSWERS: Record<string, unknown> = {
   },
   'me/room': ROOM,
   [`rooms/${CODE}`]: ROOM,
+  // Seen from outside.
+  'rooms/ABCDEFGH': { ...ROOM, code: 'ABCDEFGH', players: ROOM.players.slice(1) },
   themes: Array.from({ length: 12 }, (_, index) => ({
     id: index + 1,
     titles: TITLES,
@@ -67,13 +71,15 @@ async function expectFit(page: Page, paths: string[]) {
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      // An answer the app cannot read gives a page that fits too, but the wrong one.
+      await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
       await page.waitForLoadState('networkidle');
       await page.evaluate(() => document.fonts.ready);
 
       const faults = await page.evaluate(() => {
         const found: string[] = [];
         for (const element of document.querySelectorAll(
-          'h1, h2, p, li, dd, a, button, input, select, legend, label',
+          'h1, h2, p, li, dd, a, button, input, select, legend, label, textarea',
         )) {
           const box = element.getBoundingClientRect();
           if (box.left < -1 || box.right > innerWidth + 1) {

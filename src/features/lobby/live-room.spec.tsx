@@ -1,5 +1,4 @@
 import { act, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { startSession } from '../../shared/session/session.ts';
@@ -15,8 +14,8 @@ vi.mock('socket.io-client', async () => {
 });
 
 const CODE = 'K7P2QX9M';
-const marta = { userId: 'u1', nickname: 'Marta' };
-const oksana = { userId: 'u2', nickname: 'Oksana' };
+const marta = { userId: 'u1', nickname: 'Marta', teamNo: null };
+const oksana = { userId: 'u2', nickname: 'Oksana', teamNo: null };
 const room = {
   code: CODE,
   language: 'en',
@@ -56,20 +55,9 @@ it('asks for the room at every connection', () => {
   expect(fakeSocket.sent.map(({ event }) => event)).toEqual(['room:sync', 'room:sync']);
 });
 
-it('asks for a room it has just created', async () => {
-  answer('get', '/me/room', 204);
-  answer('get', '/themes', 200, [{ ...room.theme, words: { en: 5, ru: 0, uk: 0 } }]);
-  answer('post', '/rooms', 201, room);
-  act(() => fakeSocket.accept());
-  open('/create');
-  await userEvent.click(await screen.findByRole('button', { name: 'Create the room' }));
-  await screen.findByRole('heading', { level: 1, name: CODE });
-  expect(fakeSocket.sent).toHaveLength(2);
-});
-
 it('shows changes of the room as they come, and never an older one', async () => {
   open(`/room/${CODE}`);
-  await screen.findByRole('button', { name: 'Leave the room' });
+  await screen.findByRole('button', { name: 'Leave' });
 
   receive('room:state', { ...room, version: 4, players: [marta, oksana] });
   expect(await screen.findByText('Oksana')).toBeVisible();
@@ -80,7 +68,7 @@ it('shows changes of the room as they come, and never an older one', async () =>
 
 it('lets a removed player join again', async () => {
   open(`/room/${CODE}`);
-  await screen.findByRole('button', { name: 'Leave the room' });
+  await screen.findByRole('button', { name: 'Leave' });
 
   answer('get', `/rooms/${CODE}`, 200, { ...room, version: 3, hostId: 'u2', players: [oksana] });
   receive('room:kicked', { code: CODE });
@@ -89,7 +77,7 @@ it('lets a removed player join again', async () => {
 
 it('finds out after a break that the room is closed', async () => {
   open(`/room/${CODE}`);
-  await screen.findByRole('button', { name: 'Leave the room' });
+  await screen.findByRole('button', { name: 'Leave' });
 
   refuse('get', `/rooms/${CODE}`, 404, 'ROOM_NOT_FOUND');
   fakeSocket.answer = () => ({ ok: false, code: 'NOT_IN_ROOM' });

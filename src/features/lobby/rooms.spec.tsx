@@ -1,8 +1,9 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { i18n } from '../../i18n/index.ts';
+import { keepInvitation, takeInvitation } from '../../shared/session/invitation.ts';
 import { endSession, startSession } from '../../shared/session/session.ts';
 import { open } from '../../test/open.tsx';
 import { answer, refuse } from '../../test/server.ts';
@@ -183,24 +184,22 @@ describe('creating a room', () => {
 });
 
 describe('the page of a room', () => {
-  it('shows the settings and the players', async () => {
-    answer('get', `/rooms/${CODE}`, 200, { ...room, players: [marta, oksana] });
+  it('shows a guest of the room what is played and with whom', async () => {
+    answer('get', `/rooms/${CODE}`, 200, {
+      ...room,
+      hostId: 'u2',
+      players: [oksana, { ...oksana, userId: 'u3', nickname: 'Kit_42' }],
+    });
     open(`/room/${CODE.toLowerCase()}`);
     expect(await screen.findByText('Travel')).toBeVisible();
-    await waitFor(() =>
-      expect(
-        within(screen.getByRole('list'))
-          .getAllByRole('listitem')
-          .map((item) => item.textContent),
-      ).toEqual(['Marta, host, you', 'Oksana']),
-    );
+    expect(screen.getByText('Oksana, Kit_42')).toBeVisible();
   });
 
   it.each([204, 'NOT_IN_ROOM', 'ROOM_NOT_FOUND'])('leaves the room (%s)', async (result) => {
     if (typeof result === 'string') refuse('post', `/rooms/${CODE}/leave`, 409, result);
     else answer('post', `/rooms/${CODE}/leave`, result);
     const router = open(`/room/${CODE}`);
-    await press('Leave the room');
+    await press('Leave');
     expect(await screen.findByRole('heading', { name: 'Join by code' })).toBeVisible();
     expect(router.state.location.pathname).toBe('/');
   });
@@ -211,7 +210,7 @@ describe('the page of a room', () => {
     const joined = { ...room, hostId: 'u2', players: [oksana, marta] };
     answer('post', `/rooms/${CODE}/join`, 200, joined);
     await press('Join the room');
-    expect(await screen.findByRole('button', { name: 'Leave the room' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Leave' })).toBeVisible();
   });
 
   it.each([
@@ -229,4 +228,41 @@ it.each(['/create', `/room/${CODE}`])('sends a guest from %s to the login', asyn
   const router = open(path);
   await screen.findByLabelText('Password');
   expect(router.state.location.pathname).toBe('/login');
+});
+
+describe('the invitation of a guest', () => {
+  const logIn = async () => {
+    await userEvent.type(await screen.findByLabelText('Email'), 'marta@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'correct horse');
+    await userEvent.click(within(screen.getByRole('main')).getByRole('button', { name: 'Log in' }));
+  };
+
+  beforeEach(() => {
+    endSession();
+    answer('post', '/auth/login', 200, { accessToken: 'token' });
+  });
+
+  it('leads to the room after the login, once', async () => {
+    open(`/room/${CODE.toLowerCase()}`);
+    await screen.findByLabelText('Email');
+    cleanup();
+    // The player signs up meanwhile, and logs in from another tab.
+    const router = open('/login?notice=activated');
+    await logIn();
+    expect(await screen.findByRole('heading', { level: 1, name: CODE })).toBeVisible();
+    expect(router.state.location.pathname).toBe(`/room/${CODE}`);
+    expect(takeInvitation()).toBeNull();
+  });
+
+  it('is forgotten after a day', async () => {
+    keepInvitation(CODE);
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 25 * 60 * 60 * 1000);
+    expect(takeInvitation()).toBeNull();
+    vi.restoreAllMocks();
+  });
+
+  it.each(['{', '{"code":"../rules","until":9e15}'])('ignores a broken one: %s', (stored) => {
+    localStorage.setItem('alias.invitation', stored);
+    expect(takeInvitation()).toBeNull();
+  });
 });
