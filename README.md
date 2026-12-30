@@ -52,6 +52,8 @@ token is an HttpOnly cookie. Send a player's requests with `sendAsPlayer()`: it
 renews the token when it has expired. Never call `/auth/refresh` elsewhere: the
 backend takes two refreshes with one cookie for a theft and ends the session.
 
+The error codes of the API are the keys of `errors` in the locales.
+
 ## Add an interface language
 
 Write `src/i18n/locales/<code>.ts` with the type `Translation` and list it in
