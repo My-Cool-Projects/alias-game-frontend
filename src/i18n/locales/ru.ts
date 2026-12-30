@@ -353,6 +353,15 @@ export const ru: Translation = {
     data: 'Данные',
     save: 'Сохранить',
     saved: 'Сохранено',
+    credentials: 'Пароль',
+    security: {
+      headline: 'Под замком',
+      passwordTitle: 'Сменить пароль',
+      currentPassword: 'Текущий пароль',
+      changePassword: 'Сменить пароль',
+      passwordChanged: 'Пароль изменён',
+      back: 'Назад в профиль',
+    },
     logout: 'Выйти из аккаунта',
   },
   errors: {
@@ -369,6 +378,7 @@ export const ru: Translation = {
     DATA_CONSENT_REQUIRED: 'Без согласия мы не можем создать аккаунт',
     EMAIL_TAKEN: 'Аккаунт с таким email уже есть',
     NICKNAME_TAKEN: 'Этот ник занят',
+    INVALID_CURRENT_PASSWORD: 'Неверный пароль',
     ACCOUNT_NOT_FOUND: 'Аккаунта с таким email нет',
     ALREADY_ACTIVATED: 'Аккаунт уже активирован: войдите со своим паролем',
     INVALID_CREDENTIALS: 'Неверный email или пароль',

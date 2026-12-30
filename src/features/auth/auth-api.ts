@@ -47,3 +47,11 @@ export const requestLink = {
 };
 
 export type LinkKind = keyof typeof requestLink;
+
+const postAsPlayer = (path: string, body: object) => sendAsPlayer({ method: 'POST', path, body });
+
+export const changePassword = (body: {
+  currentPassword: string;
+  password: string;
+  passwordConfirmation: string;
+}) => postAsPlayer('/me/password', body);

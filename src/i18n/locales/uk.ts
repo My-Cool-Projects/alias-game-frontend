@@ -353,6 +353,15 @@ export const uk: Translation = {
     data: 'Дані',
     save: 'Зберегти',
     saved: 'Збережено',
+    credentials: 'Пароль',
+    security: {
+      headline: 'Під замком',
+      passwordTitle: 'Змінити пароль',
+      currentPassword: 'Поточний пароль',
+      changePassword: 'Змінити пароль',
+      passwordChanged: 'Пароль змінено',
+      back: 'Назад до профілю',
+    },
     logout: 'Вийти з акаунта',
   },
   errors: {
@@ -369,6 +378,7 @@ export const uk: Translation = {
     DATA_CONSENT_REQUIRED: 'Без згоди ми не можемо створити акаунт',
     EMAIL_TAKEN: 'Акаунт із таким email уже є',
     NICKNAME_TAKEN: 'Цей нік зайнятий',
+    INVALID_CURRENT_PASSWORD: 'Неправильний пароль',
     ACCOUNT_NOT_FOUND: 'Акаунта з таким email немає',
     ALREADY_ACTIVATED: 'Акаунт уже активовано: увійдіть зі своїм паролем',
     INVALID_CREDENTIALS: 'Неправильний email або пароль',

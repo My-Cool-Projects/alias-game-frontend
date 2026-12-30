@@ -20,11 +20,10 @@ export const nicknameRules = z
   .max(20, 'MAX_STRING_LENGTH_20')
   .regex(NICKNAME_PATTERN, 'INVALID_NICKNAME_CHARACTERS');
 
-export const loginSchema = z.object({
-  email,
-  // No minimum length: a password set under older rules must still work.
-  password: z.string().min(1, 'MUST_NOT_BE_EMPTY').max(128, 'MAX_STRING_LENGTH_128'),
-});
+/** No minimum length: a password set under older rules must still work. */
+const currentPassword = z.string().min(1, 'MUST_NOT_BE_EMPTY').max(128, 'MAX_STRING_LENGTH_128');
+
+export const loginSchema = z.object({ email, password: currentPassword });
 
 export const registerSchema = z.object({
   email,
@@ -43,3 +42,5 @@ export const newPasswordSchema = z
     path: ['passwordConfirmation'],
     message: 'PASSWORDS_DO_NOT_MATCH',
   });
+
+export const changePasswordSchema = newPasswordSchema.safeExtend({ currentPassword });

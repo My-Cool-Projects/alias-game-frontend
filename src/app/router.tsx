@@ -72,6 +72,13 @@ export const routes: RouteObject[] = [
         }),
       },
       {
+        path: PATHS.security,
+        loader: playerLoader,
+        lazy: async () => ({
+          Component: (await import('../features/profile/SecurityPage.tsx')).SecurityPage,
+        }),
+      },
+      {
         path: PATHS.login,
         loader: guestLoader,
         lazy: async () => ({

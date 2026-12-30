@@ -15,7 +15,14 @@ const PATHS = ['/', '/rules', '/nowhere', '/login', '/register', '/forgot', '/re
 const CODE = 'K7P2QX9M';
 /** Rooms with a running game by who explains: the player, their team, the other team. */
 const GAMES: Record<string, string> = { EXPLA234: 'u1', GUESS234: 'u3', WATCH234: 'u2' };
-const PLAYER_PATHS = ['/', '/create', '/profile', `/room/${CODE}`, '/room/ABCDEFGH'];
+const PLAYER_PATHS = [
+  '/',
+  '/create',
+  '/profile',
+  '/profile/security',
+  `/room/${CODE}`,
+  '/room/ABCDEFGH',
+];
 /** Rooms after a round, after the game and in a pause. */
 const RESULTS = ['SUMMA234', 'ENDED234', 'PAUSE234'];
 const GAME_PATHS = [...Object.keys(GAMES), ...RESULTS].map((code) => `/room/${code}`);

@@ -4,6 +4,7 @@ export const PATHS = {
   createRoom: '/create',
   room: '/room/:code',
   profile: '/profile',
+  security: '/profile/security',
   login: '/login',
   register: '/register',
   forgot: '/forgot',

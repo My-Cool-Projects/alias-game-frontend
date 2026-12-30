@@ -356,6 +356,15 @@ export const en = {
     data: 'Account',
     save: 'Save',
     saved: 'Saved',
+    credentials: 'Password',
+    security: {
+      headline: 'Lock and key',
+      passwordTitle: 'Change the password',
+      currentPassword: 'Current password',
+      changePassword: 'Change the password',
+      passwordChanged: 'The password is changed',
+      back: 'Back to the profile',
+    },
     logout: 'Log out',
   },
   errors: {
@@ -372,6 +381,7 @@ export const en = {
     DATA_CONSENT_REQUIRED: 'We cannot create an account without your consent',
     EMAIL_TAKEN: 'There is already an account with this email',
     NICKNAME_TAKEN: 'This nickname is taken',
+    INVALID_CURRENT_PASSWORD: 'Wrong password',
     ACCOUNT_NOT_FOUND: 'There is no account with this email',
     ALREADY_ACTIVATED: 'The account is already activated: log in with your password',
     INVALID_CREDENTIALS: 'Wrong email or password',
