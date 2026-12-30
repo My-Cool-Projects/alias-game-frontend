@@ -38,15 +38,14 @@ const ROOM = {
     teamNo: [1, 2, null][index % 3],
   })),
 };
+const PROFILE = {
+  id: 'u1',
+  email: 'a.player.with.a.rather.long.address@mail.example.com',
+  nickname: 'Player_with_name_10',
+  role: 'player',
+};
 const ANSWERS: Record<string, unknown> = {
   'auth/refresh': { accessToken: 'token' },
-  me: {
-    id: 'u1',
-    email: 'a@example.com',
-    nickname: 'Player_with_name_10',
-    role: 'player',
-    uiLocale: 'en',
-  },
   'me/room': ROOM,
   [`rooms/${CODE}`]: ROOM,
   // Seen from outside.
@@ -200,88 +199,88 @@ function serveSocket(socket: WebSocketRoute, code: string) {
 }
 
 /** Signs a player in without a backend. */
-async function signIn(page: Page) {
+async function signIn(page: Page, language: string) {
+  const profile = { ...PROFILE, uiLocale: language };
   await page.addInitScript(() => localStorage.setItem('alias.signedIn', '1'));
   await page.routeWebSocket(/socket\.io/, (socket) =>
     serveSocket(socket, new URL(page.url()).pathname.replace('/room/', '')),
   );
   await page.route('**/api/v1/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/v1/', '');
-    return route.fulfill({ json: ANSWERS[path] });
+    return route.fulfill({ json: path === 'me' ? profile : ANSWERS[path] });
   });
 }
 
-/** Every text and control of the pages is on the screen, in every language. */
-async function expectFit(page: Page, paths: string[]) {
-  for (const language of ['en', 'ru', 'uk']) {
-    for (const path of paths) {
-      await page.goto(path);
-      await page.evaluate((code) => localStorage.setItem('alias.language', code), language);
-      await page.reload();
-      await expect(page.locator('html')).toHaveAttribute('lang', language);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      // An answer the app cannot read gives a page that fits too, but the wrong one.
-      await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
-      if (RESULTS.some((code) => path.endsWith(code))) {
-        await expect(page.locator('main button:visible')).toHaveCount(
-          path.endsWith('PAUSE234') ? 2 : 1,
-        );
-      }
-      if (GAMES[path.replace('/room/', '')]) {
-        await expect(page.getByRole('timer')).toBeVisible();
-        await expect(page.getByText('+1')).toHaveCount(WORDS.length);
-      }
-      await page.waitForLoadState('networkidle');
-      await page.evaluate(() => document.fonts.ready);
+/** Every text and control of the pages is on the screen. */
+async function expectFit(page: Page, paths: string[], language: string) {
+  await page.addInitScript((code) => localStorage.setItem('alias.language', code), language);
+  for (const path of paths) {
+    await page.goto(path);
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // An answer the app cannot read gives a page that fits too, but the wrong one.
+    await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
+    if (RESULTS.some((code) => path.endsWith(code))) {
+      await expect(page.locator('main').locator('a:visible, button:visible')).toHaveCount(
+        path.endsWith('PAUSE234') ? 2 : 1,
+      );
+    }
+    if (GAMES[path.replace('/room/', '')]) {
+      await expect(page.getByRole('timer')).toBeVisible();
+      await expect(page.getByText('+1')).toHaveCount(WORDS.length);
+    }
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(() => document.fonts.ready);
 
-      const faults = await page.evaluate(() => {
-        const found: string[] = [];
-        for (const element of document.querySelectorAll(
-          'h1, h2, p, li, dd, a, button, input, select, legend, label, textarea',
-        )) {
-          if (!element.checkVisibility()) continue;
-          const box = element.getBoundingClientRect();
-          if (box.left < -1 || box.right > innerWidth + 1) {
-            found.push(`outside: ${element.textContent}`);
-          }
-          if (element.matches('h2, p') && element.scrollWidth > element.clientWidth + 1) {
-            found.push(`wider than its box: ${element.textContent}`);
-          }
-          if (element.matches('a, button') && box.height < 40) {
-            found.push(`too small: ${element.textContent}`);
-          }
+    const faults = await page.evaluate(() => {
+      const found: string[] = [];
+      for (const element of document.querySelectorAll(
+        'h1, h2, p, li, dt, dd, a, button, input, select, legend, label, textarea',
+      )) {
+        if (!element.checkVisibility()) continue;
+        const box = element.getBoundingClientRect();
+        if (box.left < -1 || box.right > innerWidth + 1) {
+          found.push(`outside: ${element.textContent}`);
         }
-        return found;
-      });
-      expect(faults, `${language} ${path}`).toEqual([]);
-
-      if (path !== '/') continue;
-      await page.locator('header button').click();
-      for (const item of await page.getByRole('menuitemradio').all()) {
-        await expect(item).toBeInViewport({ ratio: 1 });
+        if (element.matches('h2, p') && element.scrollWidth > element.clientWidth + 1) {
+          found.push(`wider than its box: ${element.textContent}`);
+        }
+        if (element.matches('a, button') && box.height < 40) {
+          found.push(`too small: ${element.textContent}`);
+        }
       }
+      return found;
+    });
+    expect(faults, `${language} ${path}`).toEqual([]);
+
+    if (path !== '/') continue;
+    await page.locator('header button').click();
+    for (const item of await page.getByRole('menuitemradio').all()) {
+      await expect(item).toBeInViewport({ ratio: 1 });
     }
   }
 }
 
 for (const { name, width, height } of SCREENS) {
-  test.describe(`${name} screen`, () => {
-    test.use({ viewport: { width, height } });
+  for (const language of ['en', 'ru', 'uk']) {
+    test.describe(`${name} screen, ${language}`, () => {
+      test.use({ viewport: { width, height } });
 
-    test("fits a guest's pages", async ({ page }) => {
-      await expectFit(page, PATHS);
-    });
+      test("fits a guest's pages", async ({ page }) => {
+        await expectFit(page, PATHS, language);
+      });
 
-    test("fits a player's pages", async ({ page }) => {
-      await signIn(page);
-      await expectFit(page, PLAYER_PATHS);
-    });
+      test("fits a player's pages", async ({ page }) => {
+        await signIn(page, language);
+        await expectFit(page, PLAYER_PATHS, language);
+      });
 
-    test('fits a running game', async ({ page }) => {
-      await signIn(page);
-      await expectFit(page, GAME_PATHS);
+      test('fits a running game', async ({ page }) => {
+        await signIn(page, language);
+        await expectFit(page, GAME_PATHS, language);
+      });
     });
-  });
+  }
 }
 
 test('keeps the chosen language after a reload', async ({ page }) => {
