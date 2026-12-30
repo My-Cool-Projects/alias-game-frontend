@@ -9,6 +9,7 @@ import { PaintedText } from '../../shared/ui/PaintedText.tsx';
 import { Panel } from '../../shared/ui/Panel.tsx';
 import { useDocumentTitle } from '../../shared/use-document-title.ts';
 import { logout } from '../auth/auth-api.ts';
+import { ProfileForm } from './ProfileForm.tsx';
 import { Stats } from './Stats.tsx';
 
 /** The player's own statistics and account. Nobody else can see them. */
@@ -27,7 +28,11 @@ export function ProfilePage() {
       </div>
       <Panel title={t('profile.data')}>
         {profile ? (
-          <p className="wrap-anywhere">{profile.email}</p>
+          <>
+            <ProfileForm profile={profile} />
+            <hr className="border-t-2 border-wall" />
+            <p className="wrap-anywhere">{profile.email}</p>
+          </>
         ) : (
           <LoadState error={error} loading={t('profile.loading')} retry={() => void refetch()} />
         )}

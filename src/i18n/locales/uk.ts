@@ -350,6 +350,8 @@ export const uk: Translation = {
     wordsExplained: 'пояснили',
     wordsSkipped: 'пропустили',
     data: 'Дані',
+    save: 'Зберегти',
+    saved: 'Збережено',
     logout: 'Вийти з акаунта',
   },
   errors: {

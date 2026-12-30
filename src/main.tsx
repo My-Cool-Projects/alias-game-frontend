@@ -11,10 +11,12 @@ import { followGame } from './features/game/live-game.ts';
 import { followRoom } from './features/lobby/live-room.ts';
 import { queryClient } from './shared/query-client.ts';
 import { restoreSession } from './shared/session/session.ts';
+import { followProfileLanguage } from './shared/session/use-profile.ts';
 import { keepConnected } from './shared/socket/game-socket.ts';
 
 const router = createRouter();
 followSession(router);
+followProfileLanguage();
 followRoom();
 followGame();
 keepConnected();

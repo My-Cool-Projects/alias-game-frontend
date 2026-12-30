@@ -21,8 +21,8 @@ export function SiteHeader() {
           {t('brand')}
         </Link>
       </div>
-      {status === 'player' && <PlayerNav />}
-      <LanguageMenu />
+      {/* A player's language is a part of their account: see the profile page. */}
+      {status === 'player' ? <PlayerNav /> : <LanguageMenu />}
       {status === 'guest' && (
         <ButtonLink to={PATHS.login} variant="light">
           {t('login')}

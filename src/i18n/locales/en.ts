@@ -353,6 +353,8 @@ export const en = {
     wordsExplained: 'explained',
     wordsSkipped: 'skipped',
     data: 'Account',
+    save: 'Save',
+    saved: 'Saved',
     logout: 'Log out',
   },
   errors: {

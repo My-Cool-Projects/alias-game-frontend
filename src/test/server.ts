@@ -4,11 +4,13 @@ import { setupServer } from 'msw/node';
 /** The backend in tests. A test adds the answers it needs with `server.use(...)`. */
 export const server = setupServer();
 
+type Method = 'get' | 'post' | 'patch';
+
 const url = (path: string) => `*/api/v1${path}`;
 
 /** Answers with JSON or, without a body, with an empty response. Returns the bodies received. */
 export function answer(
-  method: 'get' | 'post',
+  method: Method,
   path: string,
   status: number,
   body?: object,
@@ -28,7 +30,7 @@ export function answer(
 }
 
 export const refuse = (
-  method: 'get' | 'post',
+  method: Method,
   path: string,
   statusCode: number,
   code: string,

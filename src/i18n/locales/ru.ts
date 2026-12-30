@@ -350,6 +350,8 @@ export const ru: Translation = {
     wordsExplained: 'объяснили',
     wordsSkipped: 'пропустили',
     data: 'Данные',
+    save: 'Сохранить',
+    saved: 'Сохранено',
     logout: 'Выйти из аккаунта',
   },
   errors: {

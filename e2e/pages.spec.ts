@@ -221,7 +221,7 @@ async function signIn(page: Page, language: string) {
 }
 
 /** Every text and control of the pages is on the screen. */
-async function expectFit(page: Page, paths: string[], language: string) {
+async function expectFit(page: Page, paths: string[], language: string, isPlayer = false) {
   await page.addInitScript((code) => localStorage.setItem('alias.language', code), language);
   for (const path of paths) {
     await page.goto(path);
@@ -263,7 +263,7 @@ async function expectFit(page: Page, paths: string[], language: string) {
     });
     expect(faults, `${language} ${path}`).toEqual([]);
 
-    if (path !== '/') continue;
+    if (path !== '/' || isPlayer) continue;
     await page.locator('header button').click();
     for (const item of await page.getByRole('menuitemradio').all()) {
       await expect(item).toBeInViewport({ ratio: 1 });
@@ -282,12 +282,12 @@ for (const { name, width, height } of SCREENS) {
 
       test("fits a player's pages", async ({ page }) => {
         await signIn(page, language);
-        await expectFit(page, PLAYER_PATHS, language);
+        await expectFit(page, PLAYER_PATHS, language, true);
       });
 
       test('fits a running game', async ({ page }) => {
         await signIn(page, language);
-        await expectFit(page, GAME_PATHS, language);
+        await expectFit(page, GAME_PATHS, language, true);
       });
     });
   }
