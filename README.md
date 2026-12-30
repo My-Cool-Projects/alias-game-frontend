@@ -75,6 +75,8 @@ npm run test:e2e   # builds the app and opens it in the installed Google Chrome
 npm run build
 ```
 
+What a change needs before a Pull Request is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Structure
 
 ```
@@ -120,3 +122,23 @@ browser.
 
 `src/assets/fonts/alias-wall.woff2` is Drybrush by GGBotNet (CC0) with added
 Russian and Ukrainian letters and the underscore. It has capital letters only.
+
+## Common problems
+
+- **"No connection to the server"** on every page: the backend is not running, or
+  it is not at `BACKEND_URL` (http://localhost:3000 by default).
+- **`Port 5173 is already in use`**: another dev server is running. Stop it, or set
+  `WEB_PORT` and put the new address into `FRONTEND_URL` and `CORS_ORIGINS` of the
+  backend.
+- **The pages work, but a room does not connect**: the backend refuses the socket
+  of an address that is not in its `CORS_ORIGINS`.
+- **A phone in the local network is signed out after a reload**: the session cookie
+  is `Secure`, and a browser keeps it only over HTTPS or on `localhost`. With
+  `WEB_HOST=0.0.0.0` a phone is good for looking at the pages; to play on it, use
+  a server with HTTPS.
+- **The end-to-end tests do not find a browser**: they use the installed Google
+  Chrome.
+- **Unit tests time out**: some wait one second for the screen, which is too short
+  on a busy computer. Run them again with nothing heavy beside them.
+- **The browser console shows `504 (Outdated Optimize Dep)`** after an update of the packages or a
+  second dev server in the same folder: restart `npm run dev` and reload the page.
