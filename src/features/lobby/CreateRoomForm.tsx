@@ -10,7 +10,6 @@ import { SubmitButton } from '../../shared/forms/SubmitButton.tsx';
 import { TextField } from '../../shared/forms/TextField.tsx';
 import { useApiForm } from '../../shared/forms/use-api-form.ts';
 import { Notice } from '../../shared/ui/Notice.tsx';
-import { syncRoom } from './live-room.ts';
 import { rememberEntered } from './room-queries.ts';
 import { newRoomSchema, TARGET_SCORE } from './room-schemas.ts';
 import {
@@ -58,7 +57,6 @@ export function CreateRoomForm({ themes }: { themes: Theme[] }) {
       }),
     onSuccess: (_, room) => {
       rememberEntered(room);
-      void syncRoom();
       void navigate(roomPath(room.code), { replace: true });
     },
   });

@@ -12,11 +12,8 @@ function forgetRoom(): void {
   void queryClient.invalidateQueries({ queryKey: ['room'] });
 }
 
-/**
- * Asks for the player's room, which comes as `room:state`: after a break, and after creating one,
- * as the backend lets the sockets follow a player who joins over REST, but not one who creates.
- */
-export async function syncRoom(): Promise<void> {
+/** Asks for what happened during a break. The answer comes as `room:state`. */
+async function syncRoom(): Promise<void> {
   try {
     await sendEvent('room:sync');
   } catch (error) {

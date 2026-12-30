@@ -1,5 +1,4 @@
 import { act, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { startSession } from '../../shared/session/session.ts';
@@ -54,17 +53,6 @@ it('asks for the room at every connection', () => {
   fakeSocket.break();
   fakeSocket.accept();
   expect(fakeSocket.sent.map(({ event }) => event)).toEqual(['room:sync', 'room:sync']);
-});
-
-it('asks for a room it has just created', async () => {
-  answer('get', '/me/room', 204);
-  answer('get', '/themes', 200, [{ ...room.theme, words: { en: 5, ru: 0, uk: 0 } }]);
-  answer('post', '/rooms', 201, room);
-  act(() => fakeSocket.accept());
-  open('/create');
-  await userEvent.click(await screen.findByRole('button', { name: 'Create the room' }));
-  await screen.findByRole('heading', { level: 1, name: CODE });
-  expect(fakeSocket.sent).toHaveLength(2);
 });
 
 it('shows changes of the room as they come, and never an older one', async () => {
