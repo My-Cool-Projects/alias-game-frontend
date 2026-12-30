@@ -46,7 +46,8 @@ function PlayerNav() {
         <NavLink
           key={key}
           to={path}
-          end
+          // Every address begins with the one of the home page.
+          end={path === PATHS.home}
           className={({ isActive }) =>
             buttonStyles({ variant: isActive ? 'light' : 'outline', size: 'sm' })
           }

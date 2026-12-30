@@ -47,3 +47,15 @@ export const requestLink = {
 };
 
 export type LinkKind = keyof typeof requestLink;
+
+const postAsPlayer = (path: string, body: object) => sendAsPlayer({ method: 'POST', path, body });
+
+export const changePassword = (body: {
+  currentPassword: string;
+  password: string;
+  passwordConfirmation: string;
+}) => postAsPlayer('/me/password', body);
+
+/** Emails a link to the new address; it makes the previous one stop working. */
+export const requestEmailChange = (body: { email: string; currentPassword: string }) =>
+  postAsPlayer('/me/email', body);

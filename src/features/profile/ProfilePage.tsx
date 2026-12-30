@@ -1,10 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
+import { PATHS } from '../../app/paths.ts';
 import { FormError } from '../../shared/forms/FormError.tsx';
 import { LoadState } from '../../shared/LoadState.tsx';
 import { useProfile } from '../../shared/session/use-profile.ts';
 import { buttonStyles } from '../../shared/ui/button-styles.ts';
+import { ButtonLink } from '../../shared/ui/ButtonLink.tsx';
 import { PaintedText } from '../../shared/ui/PaintedText.tsx';
 import { Panel } from '../../shared/ui/Panel.tsx';
 import { useDocumentTitle } from '../../shared/use-document-title.ts';
@@ -32,6 +34,9 @@ export function ProfilePage() {
             <ProfileForm profile={profile} />
             <hr className="border-t-2 border-wall" />
             <p className="wrap-anywhere">{profile.email}</p>
+            <ButtonLink to={PATHS.security} variant="outline">
+              {t('profile.credentials')}
+            </ButtonLink>
           </>
         ) : (
           <LoadState error={error} loading={t('profile.loading')} retry={() => void refetch()} />

@@ -11,6 +11,8 @@ interface ApiFormOptions<Values extends FieldValues, Result> {
   defaultValues: DefaultValues<Values>;
   send: (values: Values) => Promise<Result>;
   onSuccess: (values: Values, result: Result) => void;
+  /** For a form that stays on the page but must not keep what was typed, such as a password. */
+  clearOnSuccess?: boolean;
   /** Codes that concern one field, shown under it instead of over the form. */
   fieldOfCode?: Record<string, Path<Values>>;
 }
@@ -21,6 +23,7 @@ export function useApiForm<Values extends FieldValues, Result>({
   defaultValues,
   send,
   onSuccess,
+  clearOnSuccess = false,
   fieldOfCode = {},
 }: ApiFormOptions<Values, Result>) {
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues });
@@ -37,7 +40,10 @@ export function useApiForm<Values extends FieldValues, Result>({
 
   const mutation = useMutation({
     mutationFn: send,
-    onSuccess: (result, values) => onSuccess(values, result),
+    onSuccess: (result, values) => {
+      if (clearOnSuccess) form.reset();
+      onSuccess(values, result);
+    },
     onError: (error) => {
       fieldErrorsOf(error).forEach(({ field, code }, index) => {
         form.setError(field, { type: 'server', message: code }, { shouldFocus: index === 0 });
