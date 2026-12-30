@@ -13,6 +13,13 @@ const email = z
   .max(255, 'MAX_STRING_LENGTH_255')
   .regex(EMAIL_PATTERN, 'INVALID_EMAIL');
 
+export const nicknameRules = z
+  .string()
+  .trim()
+  .min(3, 'MIN_STRING_LENGTH_3')
+  .max(20, 'MAX_STRING_LENGTH_20')
+  .regex(NICKNAME_PATTERN, 'INVALID_NICKNAME_CHARACTERS');
+
 export const loginSchema = z.object({
   email,
   // No minimum length: a password set under older rules must still work.
@@ -21,12 +28,7 @@ export const loginSchema = z.object({
 
 export const registerSchema = z.object({
   email,
-  nickname: z
-    .string()
-    .trim()
-    .min(3, 'MIN_STRING_LENGTH_3')
-    .max(20, 'MAX_STRING_LENGTH_20')
-    .regex(NICKNAME_PATTERN, 'INVALID_NICKNAME_CHARACTERS'),
+  nickname: nicknameRules,
   dataConsent: z.boolean().refine((checked) => checked, 'DATA_CONSENT_REQUIRED'),
 });
 

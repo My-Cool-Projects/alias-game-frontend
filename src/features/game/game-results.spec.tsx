@@ -208,6 +208,7 @@ describe('the end of a game', () => {
     expect(painted('Victory!')).toBeInTheDocument();
     expect(screen.getByText('31 : 27')).toBeVisible();
     expect(screen.getByText('Team 1 won: Marta, Vetal')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'My statistics' })).toHaveAttribute('href', '/profile');
 
     await userEvent.click(screen.getByRole('button', { name: 'Back to the lobby' }));
     const log = await screen.findByRole('log');

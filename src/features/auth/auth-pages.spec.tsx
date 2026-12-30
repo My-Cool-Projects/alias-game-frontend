@@ -105,8 +105,9 @@ describe('login', () => {
     open('/login');
     await logIn();
 
-    expect(await screen.findByText('Marta')).toBeVisible();
+    await userEvent.click(await screen.findByRole('link', { name: 'Profile' }));
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Marta' })).toBeVisible();
 
     await press('Log out');
     expect(await screen.findByRole('heading', { name: 'Don’t say it' })).toBeVisible();
@@ -162,7 +163,7 @@ describe('login', () => {
     startSession('token');
     answer('get', '/me', 200, profile);
     const router = open('/login');
-    expect(await screen.findByText('Marta')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: 'Shall we play?' })).toBeVisible();
     expect(router.state.location.pathname).toBe('/');
   });
 });
@@ -170,7 +171,7 @@ describe('login', () => {
 describe('the end of a session', () => {
   it('explains that another device took it', async () => {
     startSession('token');
-    refuse('get', '/me', 401, 'SESSION_REPLACED');
+    refuse('get', '/me/room', 401, 'SESSION_REPLACED');
     const router = open('/');
     expect(await screen.findByText(/logged in on another device/)).toBeVisible();
     expect(router.state.location.pathname).toBe('/login');

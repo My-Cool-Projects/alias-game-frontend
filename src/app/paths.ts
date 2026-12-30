@@ -3,6 +3,7 @@ export const PATHS = {
   rules: '/rules',
   createRoom: '/create',
   room: '/room/:code',
+  profile: '/profile',
   login: '/login',
   register: '/register',
   forgot: '/forgot',

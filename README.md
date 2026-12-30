@@ -36,7 +36,8 @@ npm run build
 ```
 src/
 ├─ app/        router, layout, not found and error pages
-├─ features/   one folder per part of the product: landing, rules, auth, home, lobby, chat, game
+├─ features/   one folder per part of the product: landing, rules, auth, home, lobby, chat, game,
+│              profile
 ├─ shared/     used by several features: UI, forms, API client, session, socket
 ├─ i18n/       languages and their texts
 └─ assets/     the wall font
@@ -67,7 +68,9 @@ The error codes of the API are the keys of `errors` in the locales.
 
 Write `src/i18n/locales/<code>.ts` with the type `Translation` and list it in
 `src/i18n/languages.ts`. A missing text is a type error. Check that the wall
-font has the letters of the language.
+font has the letters of the language, and that the backend takes the code as
+`uiLocale`: a player's language is kept in their account, a guest's in the
+browser.
 
 ## Wall font
 

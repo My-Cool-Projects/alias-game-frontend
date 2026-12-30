@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { PATHS } from '../../app/paths.ts';
+import { useSession } from '../../shared/session/session.ts';
 import { ButtonLink } from '../../shared/ui/ButtonLink.tsx';
 import { PaintedText } from '../../shared/ui/PaintedText.tsx';
 import { Panel } from '../../shared/ui/Panel.tsx';
@@ -51,6 +52,7 @@ function Points() {
 export function RulesPage() {
   const { t } = useTranslation();
   useDocumentTitle(t('rules.title'));
+  const isPlayer = useSession(({ status }) => status === 'player');
   return (
     <>
       <div className="flex flex-col gap-7 pb-3">
@@ -71,7 +73,7 @@ export function RulesPage() {
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
-        <ButtonLink to={PATHS.register}>{t('createAccount')}</ButtonLink>
+        {!isPlayer && <ButtonLink to={PATHS.register}>{t('createAccount')}</ButtonLink>}
         <TextLink to={PATHS.home}>{t('toHome')}</TextLink>
       </div>
     </>
