@@ -63,7 +63,14 @@ export function Lobby({ room, myId }: { room: Room; myId: string }) {
           <ChatLog code={code} />
           <ChatForm code={code} />
         </div>
-        {isLobby && room.hostId === myId ? <HostPanel room={room} /> : <RoomSettings room={room} />}
+        {isLobby && room.hostId === myId ? (
+          <HostPanel room={room} />
+        ) : (
+          <RoomSettings
+            room={room}
+            note={t(isLobby ? 'lobby.room.waitForHost' : 'lobby.room.inGame')}
+          />
+        )}
       </div>
     </PageFrame>
   );

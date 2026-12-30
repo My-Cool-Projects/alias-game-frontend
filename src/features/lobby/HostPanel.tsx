@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '../../shared/api/api-error.ts';
@@ -12,32 +12,36 @@ import { Panel } from '../../shared/ui/Panel.tsx';
 import { themesQuery } from './room-queries.ts';
 import { targetScoreSchema } from './room-schemas.ts';
 import { isGameLanguage, ROUND_SECONDS, type Room } from './rooms-api.ts';
+import { StartGame } from './StartGame.tsx';
 import { LANGUAGE_OPTIONS, themesIn } from './theme-options.ts';
 import { useThemeTitle } from './use-room-text.ts';
 import { useSettings } from './use-settings.ts';
 
-/** The settings as the host sees them, who changes them. */
+/** The settings as the host sees them, who changes them and starts the game. */
 export function HostPanel({ room }: { room: Room }) {
   const { t } = useTranslation();
   const themeTitle = useThemeTitle();
   const themes = useQuery(themesQuery);
-  const { settings, error, change } = useSettings(room);
+  const { settings, error, change, settle } = useSettings(room);
   const { language, themeId } = settings;
 
   /** What the host is typing; null when the field shows the score of the room. */
   const [scoreText, setScoreText] = useState<string | null>(null);
   const [scoreError, setScoreError] = useState<string>();
+  const scoreField = useRef<HTMLInputElement>(null);
 
-  const saveScore = () => {
-    if (scoreText === null) return;
+  /** False when what is typed is not a score. */
+  const saveScore = (): boolean => {
+    if (scoreText === null) return true;
     const score = targetScoreSchema.safeParse(scoreText);
     if (!score.success) {
       setScoreError(score.error.issues[0]?.message);
-      return;
+      return false;
     }
     setScoreText(null);
     setScoreError(undefined);
     if (Number(score.data) !== settings.targetScore) change({ targetScore: Number(score.data) });
+    return true;
   };
 
   const title = t('lobby.room.settings');
@@ -95,6 +99,7 @@ export function HostPanel({ room }: { room: Room }) {
         }))}
       />
       <TextField
+        ref={scoreField}
         label={t('lobby.create.targetScore')}
         hint={t('lobby.create.targetScoreHint')}
         inputMode="numeric"
@@ -108,6 +113,14 @@ export function HostPanel({ room }: { room: Room }) {
         error={scoreError}
       />
       <FormError error={themeError ? null : error} />
+      <StartGame
+        room={room}
+        settle={async () => {
+          if (saveScore()) return settle();
+          scoreField.current?.focus();
+          return false;
+        }}
+      />
     </Panel>
   );
 }

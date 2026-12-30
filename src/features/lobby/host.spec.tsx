@@ -62,6 +62,7 @@ beforeEach(() => {
 afterEach(() => stops.forEach((stop) => stop()));
 
 const receive = (event: string, payload: object) => act(() => fakeSocket.receive(event, payload));
+const startButton = () => screen.getByRole('button', { name: 'Start the game' });
 const score = () => screen.getByLabelText('Points to win');
 const openLobby = async () => {
   open(`/room/${CODE}`);
@@ -106,8 +107,9 @@ describe('the players', () => {
   it('passes the rights with the room', async () => {
     await openLobby();
     receive('room:state', { ...room, version: 3, hostId: 'u2' });
-    await waitFor(() => expect(screen.queryByLabelText('Game language')).toBeNull());
+    expect(await screen.findByText(/The host changes the settings/)).toBeVisible();
     expect(screen.queryByRole('button', { name: /^Actions/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start the game' })).toBeNull();
   });
 });
 
@@ -214,6 +216,70 @@ describe('the settings', () => {
     await userEvent.type(score(), '5');
     await userEvent.tab();
     expect(await screen.findByText('A whole number from 10 to 100')).toBeVisible();
+    await userEvent.click(startButton());
+    expect(score()).toHaveFocus();
     expect(fakeSocket.sent).toEqual([]);
+  });
+});
+
+describe('the start of the game', () => {
+  it('waits for the last setting', async () => {
+    await openLobby();
+    const release = holdAnswer();
+    await userEvent.clear(score());
+    await userEvent.type(score(), '50');
+    await userEvent.click(startButton());
+    expect(fakeSocket.sent.map(({ event }) => event)).toEqual(['room:settings']);
+    await release({ ok: true });
+    await waitFor(() =>
+      expect(fakeSocket.sent.map(({ event }) => event)).toEqual(['room:settings', 'game:start']),
+    );
+  });
+
+  it('does not happen when the last setting is refused, but can be tried again', async () => {
+    await openLobby();
+    const release = holdAnswer();
+    await userEvent.click(screen.getByRole('radio', { name: '90 s' }));
+    await userEvent.click(startButton());
+    await release({ ok: false, code: 'INTERNAL_ERROR' });
+    expect(await screen.findByText(/The server did not manage/)).toBeVisible();
+    expect(fakeSocket.sent).toHaveLength(1);
+
+    fakeSocket.answer = () => ({ ok: true });
+    await userEvent.click(startButton());
+    await waitFor(() => expect(fakeSocket.sent.at(-1)?.event).toBe('game:start'));
+  });
+
+  it.each([
+    ['someone has no team', [...room.players, player('u5', 'Lyonya', null)]],
+    ['a team has one player', room.players.slice(0, 3)],
+  ])('is off while %s', async (_, players) => {
+    await openLobby();
+    receive('room:state', { ...room, version: 3, players });
+    await waitFor(() => expect(startButton()).toHaveAttribute('aria-disabled', 'true'));
+    await userEvent.click(startButton());
+    expect(fakeSocket.sent).toEqual([]);
+  });
+
+  it('is off during the maintenance', async () => {
+    await openLobby();
+    receive('server:maintenance', { enabled: true });
+    expect(await screen.findByText('The game can start after the maintenance.')).toBeVisible();
+    expect(startButton()).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('explains a refusal of the server', async () => {
+    await openLobby();
+    fakeSocket.answer = () => ({ ok: false, code: 'NO_WORDS' });
+    await userEvent.click(startButton());
+    expect(await screen.findByText(/has no words for this theme/)).toBeVisible();
+  });
+
+  it('fixes the teams and the settings', async () => {
+    await openLobby();
+    receive('room:state', { ...room, version: 3, status: 'playing' });
+    expect(await screen.findByText(/The game is on/)).toBeVisible();
+    expect(screen.queryByLabelText('Game language')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Actions|^Join team/ })).toBeNull();
   });
 });

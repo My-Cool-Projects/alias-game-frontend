@@ -4,7 +4,7 @@ import { Panel } from '../../shared/ui/Panel.tsx';
 import type { Room } from './rooms-api.ts';
 import { languageName, useThemeTitle } from './use-room-text.ts';
 
-export function RoomSettings({ room }: { room: Room }) {
+export function RoomSettings({ room, note }: { room: Room; note?: string }) {
   const { t } = useTranslation();
   const themeTitle = useThemeTitle();
   const settings = [
@@ -23,6 +23,7 @@ export function RoomSettings({ room }: { room: Room }) {
           </div>
         ))}
       </dl>
+      {note && <p>{note}</p>}
     </Panel>
   );
 }

@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { sendEvent } from '../../shared/socket/game-socket.ts';
 import type { NewRoom, Room } from './rooms-api.ts';
@@ -25,6 +25,7 @@ export function useSettings(room: Room) {
     // Unless a later change is on its way.
     onError: (_, refused) => setDraft((current) => (current === refused ? null : current)),
   });
+  const lastSave = useRef<Promise<void>>(Promise.resolve());
 
   // Accepted changes come back in the next snapshot of the room, a little after the answer.
   const isAhead = draft !== null && (save.isPending || draft.version === version);
@@ -44,7 +45,18 @@ export function useSettings(room: Room) {
       // Together with those on the way, so that the latest answer is about all of them.
       const next = { changes: { ...unconfirmed, ...changes }, version };
       setDraft(next);
-      save.mutate(next);
+      lastSave.current = save.mutateAsync(next);
+      // Shown as `error`.
+      lastSave.current.catch(() => {});
+    },
+    /** Waits for the changes on the way. False: the last one was refused. */
+    settle: async (): Promise<boolean> => {
+      const last = lastSave.current;
+      lastSave.current = Promise.resolve();
+      return last.then(
+        () => true,
+        () => false,
+      );
     },
   };
 }
