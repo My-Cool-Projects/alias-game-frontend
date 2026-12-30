@@ -45,7 +45,14 @@ export const roomBody = z.object({
   targetScore: z.number(),
   status: z.enum(['lobby', 'playing']),
   hostId: z.string(),
-  rules: z.object({ guessPoints: z.number(), skipLimit: z.number(), skipPenalty: z.number() }),
+  rules: z.object({
+    guessPoints: z.number(),
+    skipLimit: z.number(),
+    skipPenalty: z.number(),
+    /** Words guessed in a row for the bonus, once per round. */
+    streakLength: z.number(),
+    streakBonus: z.number(),
+  }),
   /** Goes up with every change: a snapshot with a lower one is older. */
   version: z.number(),
   players: z.array(playerBody),

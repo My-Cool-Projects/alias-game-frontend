@@ -24,13 +24,15 @@ const roundBody = z.object({
   guessedWords: z.array(z.object({ text: z.string(), guessedBy: z.string() })).default([]),
 });
 
+const teamBody = z.object({ teamNo: z.literal(TEAMS), score: z.number() });
+
 export const gameBody = z.object({
   code: z.string(),
   /** Of this game: the next one in the room starts over. */
   version: z.number(),
   status: z.enum(['active', 'paused', 'finished', 'aborted']),
   startedAt: moment,
-  teams: z.array(z.object({ teamNo: z.literal(TEAMS), score: z.number() })),
+  teams: z.array(teamBody),
   players: z.array(z.object({ userId: z.string(), teamNo: z.literal(TEAMS) })),
   round: roundBody.nullable(),
   serverTime: moment,
@@ -55,7 +57,30 @@ export const wordGuessedBody = z.object({
   guessedBy: z.string(),
 });
 
+export const roundEndedBody = z.object({
+  code: z.string(),
+  number: z.number(),
+  reason: z.enum(['timeUp', 'explainerGone']),
+  teamNo: z.literal(TEAMS),
+  explainerId: z.string(),
+  /** In the order they were shown; a word may come up twice. */
+  words: z.array(z.object({ text: z.string(), result: z.enum(['guessed', 'skipped', 'expired']) })),
+  /** The change of the team's score in the round. */
+  points: z.number(),
+});
+
+export const gameEndedBody = z.object({
+  code: z.string(),
+  reason: z.enum(['score', 'noWords', 'abandoned', 'interrupted']),
+  /** Null: a draw, or a game that does not count. */
+  winnerTeam: z.literal(TEAMS).nullable(),
+  teams: z.array(teamBody),
+});
+
 export type GameState = z.infer<typeof gameBody>;
+export type TeamScore = z.infer<typeof teamBody>;
+export type RoundSummary = z.infer<typeof roundEndedBody>;
+export type GameEnded = z.infer<typeof gameEndedBody>;
 export type Round = z.infer<typeof roundBody>;
 export type SecretWord = z.infer<typeof wordBody>;
 export type GuessedWord = z.infer<typeof wordGuessedBody>;

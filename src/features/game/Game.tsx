@@ -10,6 +10,7 @@ import { useGame } from './game-store.ts';
 import { GuessedWords } from './GuessedWords.tsx';
 import { LeaveGame } from './LeaveGame.tsx';
 import { RoundReady } from './RoundReady.tsx';
+import { RoundSummary, SummaryHeader } from './RoundSummary.tsx';
 import { RoundTimer } from './RoundTimer.tsx';
 import { TeamScores } from './TeamScores.tsx';
 import { WordToExplain } from './WordToExplain.tsx';
@@ -17,7 +18,7 @@ import { WordToExplain } from './WordToExplain.tsx';
 /** The room while its game runs. */
 export function Game({ room, myId }: { room: Room; myId: string }) {
   const { t } = useTranslation();
-  const { game, word, guessed } = useGame();
+  const { game, word, guessed, summary } = useGame();
   const titleId = useId();
   // Only the socket tells about the game: after a reload it comes a moment later than the room.
   if (game?.code !== room.code) {
@@ -47,63 +48,90 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
   const guessedNow = guessed.filter(({ number }) => number === round?.number);
   const roundTitle = round ? t('game.round', { number: round.number }) : t('game.title');
 
+  const afterSummary = () => {
+    if (isPaused) return t('game.pauseText');
+    // The next round comes a moment after the summary.
+    if (!round || round.number === summary?.number) return '';
+    return isMine
+      ? t('game.nextYou')
+      : t('game.nextTurn', { number: round.teamNo, nickname: explainer });
+  };
+
   const header = (
     <>
       <TeamScores game={game} myId={myId} explainer={explainer} />
-      <header className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <h1 id={titleId} className="text-[1.2rem] leading-tight font-extrabold">
-            {guessedNow.length > 0 ? t('game.guessed') : roundTitle}
-          </h1>
-          {guessedNow.length > 0 ? (
-            <GuessedWords words={guessedNow} labelledBy={titleId} />
-          ) : (
-            <>
-              {round?.status === 'active' && !isMine && (
-                <p className="wrap-anywhere">{t('game.explains', { nickname: explainer })}</p>
-              )}
-              <p>{t('game.target', { score: room.targetScore })}</p>
-            </>
-          )}
-        </div>
-        {round && <RoundTimer round={round} roundMs={room.roundSeconds * 1000} />}
-      </header>
+      {summary ? (
+        <SummaryHeader summary={summary} />
+      ) : (
+        <header className="flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 id={titleId} className="text-[1.2rem] leading-tight font-extrabold">
+              {guessedNow.length > 0 ? t('game.guessed') : roundTitle}
+            </h1>
+            {guessedNow.length > 0 ? (
+              <GuessedWords words={guessedNow} labelledBy={titleId} />
+            ) : (
+              <>
+                {round?.status === 'active' && !isMine && (
+                  <p className="wrap-anywhere">{t('game.explains', { nickname: explainer })}</p>
+                )}
+                <p>{t('game.target', { score: room.targetScore })}</p>
+              </>
+            )}
+          </div>
+          {round && <RoundTimer round={round} roundMs={room.roundSeconds * 1000} />}
+        </header>
+      )}
     </>
   );
 
   return (
     <PageFrame header={header}>
-      <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-        {isPaused && (
-          <>
-            <PaintedText as="p">{t('game.pause')}</PaintedText>
-            <p>{t('game.pauseText')}</p>
-            <LeaveGame code={room.code} />
-          </>
-        )}
-        {!isPaused && round?.status === 'ready' && (
-          <RoundReady
-            key={round.number}
-            room={room}
-            explainer={explainer}
-            isMine={isMine}
-            isMyTurn={isMyTurn}
-          />
-        )}
-        {isExplaining && word?.number === round.number && (
-          <WordToExplain
-            word={word}
-            skipsLeft={room.rules.skipLimit - round.skipsUsed}
-            skipPenalty={room.rules.skipPenalty}
-          />
-        )}
+      {summary ? (
+        <RoundSummary
+          summary={summary}
+          teams={game.teams}
+          rules={room.rules}
+          next={afterSummary()}
+        />
+      ) : (
+        <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
+          {isPaused && (
+            <>
+              <PaintedText as="p">{t('game.pause')}</PaintedText>
+              <p>{t('game.pauseText')}</p>
+              <LeaveGame code={room.code} />
+            </>
+          )}
+          {!isPaused && round?.status === 'ready' && (
+            <RoundReady
+              key={round.number}
+              room={room}
+              explainer={explainer}
+              isMine={isMine}
+              isMyTurn={isMyTurn}
+            />
+          )}
+          {isExplaining && word?.number === round.number && (
+            <WordToExplain
+              word={word}
+              skipsLeft={room.rules.skipLimit - round.skipsUsed}
+              skipPenalty={room.rules.skipPenalty}
+            />
+          )}
+        </div>
+      )}
+      {!summary && (
+        <ChatLog
+          code={room.code}
+          guessPoints={room.rules.guessPoints}
+          height={isExplaining ? 'max-h-[30dvh]' : 'max-h-[40dvh]'}
+        />
+      )}
+      {/* Hidden only, so that what is written stays. */}
+      <div hidden={summary !== null}>
+        <ChatForm code={room.code} role={role} />
       </div>
-      <ChatLog
-        code={room.code}
-        guessPoints={room.rules.guessPoints}
-        height={isExplaining ? 'max-h-[30dvh]' : 'max-h-[40dvh]'}
-      />
-      <ChatForm code={room.code} role={role} />
     </PageFrame>
   );
 }

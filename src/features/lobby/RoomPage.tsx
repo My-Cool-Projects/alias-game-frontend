@@ -10,7 +10,9 @@ import { LoadState } from '../../shared/LoadState.tsx';
 import { useProfile } from '../../shared/session/use-profile.ts';
 import { Panel } from '../../shared/ui/Panel.tsx';
 import { useDocumentTitle } from '../../shared/use-document-title.ts';
+import { useGame } from '../game/game-store.ts';
 import { Game } from '../game/Game.tsx';
+import { GameEnd } from '../game/GameEnd.tsx';
 import { Lobby } from './Lobby.tsx';
 import { roomQuery } from './room-queries.ts';
 import { RoomInvitation } from './RoomInvitation.tsx';
@@ -26,6 +28,7 @@ export function RoomPage() {
   useDocumentTitle(`${title}: Alias`);
   const room = useQuery(roomQuery(code));
   const profile = useProfile();
+  const ended = useGame((state) => state.ended);
 
   if (isMissing(room.error)) {
     return (
@@ -55,6 +58,7 @@ export function RoomPage() {
 
   const myId = profile.data.id;
   if (room.data.players.some(({ userId }) => userId === myId)) {
+    if (ended?.code === code) return <GameEnd ended={ended} room={room.data} myId={myId} />;
     const Screen = room.data.status === 'playing' ? Game : Lobby;
     return <Screen room={room.data} myId={myId} />;
   }

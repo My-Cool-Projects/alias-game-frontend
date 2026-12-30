@@ -1,12 +1,21 @@
 import { onConnected, onServerEvent } from '../../shared/socket/game-socket.ts';
-import { markGuessed } from '../chat/chat-store.ts';
-import { gameBody, roundStartedBody, wordBody, wordGuessedBody } from './game-api.ts';
+import { clearMessages, markGuessed } from '../chat/chat-store.ts';
+import {
+  gameBody,
+  gameEndedBody,
+  roundEndedBody,
+  roundStartedBody,
+  wordBody,
+  wordGuessedBody,
+} from './game-api.ts';
 import {
   forgetServerTime,
   guessedIn,
+  rememberEnded,
   rememberGame,
   rememberGuessed,
   rememberServerTime,
+  rememberSummary,
   rememberWord,
 } from './game-store.ts';
 
@@ -22,6 +31,12 @@ export function followGame(): () => void {
     onServerEvent('round:started', roundStartedBody, ({ serverTime }) =>
       rememberServerTime(serverTime),
     ),
+    onServerEvent('round:ended', roundEndedBody, rememberSummary),
+    onServerEvent('game:ended', gameEndedBody, (ended) => {
+      rememberEnded(ended);
+      // The lobby may have been told of first, and the last answers after it.
+      clearMessages();
+    }),
     onServerEvent('word:assigned', wordBody, rememberWord),
     onServerEvent('word:guessed', wordGuessedBody, (word) => {
       rememberGuessed(word);

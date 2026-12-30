@@ -5,8 +5,8 @@ import { queryClient } from '../../shared/query-client.ts';
 import { useSession } from '../../shared/session/session.ts';
 import { onConnected, onServerEvent, sendEvent } from '../../shared/socket/game-socket.ts';
 import { chatHistoryBody, chatMessageBody } from '../chat/chat-api.ts';
-import { addMessages, clearChat, rememberNames } from '../chat/chat-store.ts';
-import { clearGame } from '../game/game-store.ts';
+import { addMessages, clearChat, clearMessages, rememberNames } from '../chat/chat-store.ts';
+import { clearGame, forgetGame, useGame } from '../game/game-store.ts';
 import { rememberRemoved } from './removed.ts';
 import { myRoomQuery, rememberEntered, rememberLeft, setOnline } from './room-queries.ts';
 import { roomBody } from './rooms-api.ts';
@@ -37,7 +37,10 @@ export function followRoom(): () => void {
       rememberEntered(room);
       rememberNames(room.players);
       // The game is over. By the newest snapshot, not by one that is late.
-      if (queryClient.getQueryData(myRoomQuery.queryKey)?.status === 'lobby') clearGame();
+      if (queryClient.getQueryData(myRoomQuery.queryKey)?.status !== 'lobby') return;
+      // The chat of the lobby starts anew after a game.
+      if (useGame.getState().game) clearMessages();
+      forgetGame();
     }),
     onServerEvent(
       'room:presence',
