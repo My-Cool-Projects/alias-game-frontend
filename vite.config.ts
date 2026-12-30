@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       // The app calls its own origin, as behind the production proxy. Preview uses this too.
-      proxy: { '/api': BACKEND_URL },
+      proxy: { '/api': BACKEND_URL, '/socket.io': { target: BACKEND_URL, ws: true } },
     },
     test: {
       environment: 'jsdom',

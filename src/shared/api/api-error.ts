@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+export const fieldErrors = z.array(z.object({ field: z.string(), code: z.string() }));
+
 const errorBody = z.object({
   code: z.string(),
-  details: z.array(z.object({ field: z.string(), code: z.string() })).optional(),
+  details: fieldErrors.optional(),
 });
 
 export type FieldError = { field: string; code: string };

@@ -39,7 +39,8 @@ describe('requests of a player', () => {
 
     expect(refreshes).toHaveLength(0);
     expect(useSession.getState()).toEqual({ status: 'guest', endedBy: 'replaced' });
-    expect(localStorage.getItem(HINT)).toBeNull();
+    // The new sign-in may be in another tab of this browser, which needs the mark.
+    expect(localStorage.getItem(HINT)).not.toBeNull();
   });
 
   it('ends the session when the token cannot be renewed', async () => {

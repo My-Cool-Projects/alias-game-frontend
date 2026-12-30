@@ -99,6 +99,12 @@ export const en = {
       ],
     },
   },
+  connection: {
+    lost: 'Reconnecting… Nothing can be sent for now.',
+    outdated: 'The game has been updated. Reload the page to go on.',
+    maintenance:
+      'Maintenance: new rooms and games do not start for now. Running games can be finished.',
+  },
   home: {
     title: 'Alias Online',
     headline: 'Shall we play?',

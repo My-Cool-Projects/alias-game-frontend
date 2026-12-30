@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 
 const TONES = {
   info: 'bg-chalk text-wall',
+  warning: 'bg-sun text-wall',
   error: 'inset-ring-2 inset-ring-berry text-chalk',
 };
 

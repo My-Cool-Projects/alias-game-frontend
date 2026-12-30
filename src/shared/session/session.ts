@@ -65,7 +65,8 @@ export function startSession(token: string): void {
 
 export function endSession(endedBy: SessionEnd | null = null): void {
   accessToken = null;
-  signedInHint.write(false);
+  // The new sign-in may be in another tab here, whose cookie this one shares: let a reload ask.
+  if (endedBy !== 'replaced') signedInHint.write(false);
   useSession.setState({ status: 'guest', endedBy });
 }
 
@@ -130,6 +131,13 @@ export async function restoreSession(): Promise<void> {
   }
 }
 
+export const getAccessToken = () => accessToken;
+
+/** Renews the access token, unless another request has replaced this one already. */
+export async function replaceAccessToken(refused: string | null): Promise<void> {
+  if (accessToken === refused) await refresh();
+}
+
 /** Sends a request as the signed-in player, renewing the access token when it has expired. */
 export async function sendAsPlayer(request: ApiRequest): Promise<unknown> {
   if (!accessToken) await refresh();
@@ -142,8 +150,7 @@ export async function sendAsPlayer(request: ApiRequest): Promise<unknown> {
       endSession(endOf(error));
       throw error;
     }
-    // Another request may have renewed the token meanwhile.
-    if (accessToken === usedToken) await refresh();
+    await replaceAccessToken(usedToken);
     return await send(request, accessToken);
   }
 }
