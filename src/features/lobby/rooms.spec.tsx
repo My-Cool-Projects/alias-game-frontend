@@ -184,24 +184,22 @@ describe('creating a room', () => {
 });
 
 describe('the page of a room', () => {
-  it('shows the settings and the players', async () => {
-    answer('get', `/rooms/${CODE}`, 200, { ...room, players: [marta, oksana] });
+  it('shows a guest of the room what is played and with whom', async () => {
+    answer('get', `/rooms/${CODE}`, 200, {
+      ...room,
+      hostId: 'u2',
+      players: [oksana, { ...oksana, userId: 'u3', nickname: 'Kit_42' }],
+    });
     open(`/room/${CODE.toLowerCase()}`);
     expect(await screen.findByText('Travel')).toBeVisible();
-    await waitFor(() =>
-      expect(
-        within(screen.getByRole('list'))
-          .getAllByRole('listitem')
-          .map((item) => item.textContent),
-      ).toEqual(['Marta, host, you', 'Oksana']),
-    );
+    expect(screen.getByText('Oksana, Kit_42')).toBeVisible();
   });
 
   it.each([204, 'NOT_IN_ROOM', 'ROOM_NOT_FOUND'])('leaves the room (%s)', async (result) => {
     if (typeof result === 'string') refuse('post', `/rooms/${CODE}/leave`, 409, result);
     else answer('post', `/rooms/${CODE}/leave`, result);
     const router = open(`/room/${CODE}`);
-    await press('Leave the room');
+    await press('Leave');
     expect(await screen.findByRole('heading', { name: 'Join by code' })).toBeVisible();
     expect(router.state.location.pathname).toBe('/');
   });
@@ -212,7 +210,7 @@ describe('the page of a room', () => {
     const joined = { ...room, hostId: 'u2', players: [oksana, marta] };
     answer('post', `/rooms/${CODE}/join`, 200, joined);
     await press('Join the room');
-    expect(await screen.findByRole('button', { name: 'Leave the room' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: 'Leave' })).toBeVisible();
   });
 
   it.each([

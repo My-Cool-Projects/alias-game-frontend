@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ApiError } from '../../shared/api/api-error.ts';
 import { queryClient } from '../../shared/query-client.ts';
 import { onConnected, onServerEvent, sendEvent } from '../../shared/socket/game-socket.ts';
-import { myRoomQuery, rememberEntered, rememberLeft } from './room-queries.ts';
+import { myRoomQuery, rememberEntered, rememberLeft, setOnline } from './room-queries.ts';
 import { roomBody } from './rooms-api.ts';
 
 /** The player is in no room, and the rooms seen before may have changed. */
@@ -29,6 +29,11 @@ export function followRoom(): () => void {
   const stops = [
     onConnected(() => void syncRoom()),
     onServerEvent('room:state', roomBody, rememberEntered),
+    onServerEvent(
+      'room:presence',
+      z.object({ userId: z.string(), online: z.boolean() }),
+      setOnline,
+    ),
     onServerEvent('room:kicked', z.object({ code: z.string() }), forgetRoom),
   ];
   return () => stops.forEach((stop) => stop());

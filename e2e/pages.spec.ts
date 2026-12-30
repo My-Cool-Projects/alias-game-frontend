@@ -13,7 +13,7 @@ const SCREENS = [
 const PATHS = ['/', '/rules', '/nowhere', '/login', '/register', '/forgot', '/reset?token=x'];
 
 const CODE = 'K7P2QX9M';
-const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`];
+const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH'];
 
 const LONG_TITLE = 'Путешествия и приключения';
 const TITLES = { en: 'Travel and adventures', ru: LONG_TITLE, uk: 'Подорожі та пригоди' };
@@ -28,6 +28,7 @@ const ROOM = {
   players: Array.from({ length: 12 }, (_, index) => ({
     userId: `u${index + 1}`,
     nickname: `Player_with_name_${10 + index}`,
+    teamNo: [1, 2, null][index % 3],
   })),
 };
 const ANSWERS: Record<string, unknown> = {
@@ -41,6 +42,8 @@ const ANSWERS: Record<string, unknown> = {
   },
   'me/room': ROOM,
   [`rooms/${CODE}`]: ROOM,
+  // Seen from outside.
+  'rooms/ABCDEFGH': { ...ROOM, code: 'ABCDEFGH', players: ROOM.players.slice(1) },
   themes: Array.from({ length: 12 }, (_, index) => ({
     id: index + 1,
     titles: TITLES,

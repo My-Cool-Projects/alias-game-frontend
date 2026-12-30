@@ -65,13 +65,6 @@ export const routes: RouteObject[] = [
         }),
       },
       {
-        path: PATHS.room,
-        loader: roomLoader,
-        lazy: async () => ({
-          Component: (await import('../features/lobby/RoomPage.tsx')).RoomPage,
-        }),
-      },
-      {
         path: PATHS.login,
         loader: guestLoader,
         lazy: async () => ({
@@ -113,6 +106,16 @@ export const routes: RouteObject[] = [
       },
       { path: '*', Component: NotFoundPage },
     ],
+  },
+  // Outside the common layout: a lobby has a header of its own.
+  {
+    path: PATHS.room,
+    loader: roomLoader,
+    ErrorBoundary: ErrorPage,
+    HydrateFallback: () => <Wall>{null}</Wall>,
+    lazy: async () => ({
+      Component: (await import('../features/lobby/RoomPage.tsx')).RoomPage,
+    }),
   },
 ];
 
