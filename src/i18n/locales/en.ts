@@ -117,6 +117,8 @@ export const en = {
     create: 'Create a room',
     myRoom: 'You are in room {{code}}',
     back: 'Back to the room',
+    break: 'Break time',
+    createLater: 'You can create a room after the maintenance.',
     account: 'Your account',
     logout: 'Log out',
   },

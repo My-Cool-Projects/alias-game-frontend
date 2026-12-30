@@ -118,6 +118,8 @@ export const ru: Translation = {
     create: 'Создать комнату',
     myRoom: 'Вы в комнате {{code}}',
     back: 'Вернуться в комнату',
+    break: 'Перерыв',
+    createLater: 'Создать комнату можно будет после работ.',
     account: 'Ваш аккаунт',
     logout: 'Выйти из аккаунта',
   },

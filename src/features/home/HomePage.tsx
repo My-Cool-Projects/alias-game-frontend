@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { PATHS, roomPath } from '../../app/paths.ts';
 import { FormError } from '../../shared/forms/FormError.tsx';
 import { useProfile } from '../../shared/session/use-profile.ts';
+import { useConnection } from '../../shared/socket/connection.ts';
+import { buttonStyles } from '../../shared/ui/button-styles.ts';
 import { ButtonLink } from '../../shared/ui/ButtonLink.tsx';
 import { Panel } from '../../shared/ui/Panel.tsx';
 import { TextLink } from '../../shared/ui/TextLink.tsx';
@@ -20,9 +22,13 @@ export function HomePage() {
   useDocumentTitle(t('home.title'));
   const themeTitle = useThemeTitle();
   const { data: room } = useQuery(myRoomQuery);
+  const isMaintenance = useConnection((state) => state.isMaintenance);
 
   return (
-    <WallScreen headline={t('home.headline')}>
+    <WallScreen
+      headline={t(isMaintenance ? 'home.break' : 'home.headline')}
+      words={isMaintenance ? 'night' : 'day'}
+    >
       {room && (
         <Panel title={t('home.myRoom', { code: room.code })}>
           <p className="wrap-anywhere">
@@ -39,10 +45,20 @@ export function HomePage() {
         <JoinRoomForm />
       </Panel>
       <Panel title={t('home.createTitle')}>
-        <p>{t('home.createText')}</p>
-        <ButtonLink to={PATHS.createRoom} variant="accent">
-          {t('home.create')}
-        </ButtonLink>
+        <p>{t(isMaintenance ? 'home.createLater' : 'home.createText')}</p>
+        {isMaintenance ? (
+          <button
+            type="button"
+            disabled
+            className={`${buttonStyles({ variant: 'outline' })} cursor-not-allowed opacity-60`}
+          >
+            {t('home.create')}
+          </button>
+        ) : (
+          <ButtonLink to={PATHS.createRoom} variant="accent">
+            {t('home.create')}
+          </ButtonLink>
+        )}
       </Panel>
       <Account />
     </WallScreen>

@@ -22,13 +22,15 @@ const themeBody = z.object({
   words: z.record(z.enum(GAME_LANGUAGES), z.number()),
 });
 
-const roomBody = z.object({
+export const roomBody = z.object({
   code: z.string(),
   language: z.enum(GAME_LANGUAGES),
   theme: z.object({ id: z.number(), titles }),
   roundSeconds: z.number(),
   targetScore: z.number(),
   hostId: z.string(),
+  /** Goes up with every change: a snapshot with a lower one is older. */
+  version: z.number(),
   players: z.array(z.object({ userId: z.string(), nickname: z.string() })),
 });
 

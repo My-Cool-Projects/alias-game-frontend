@@ -7,12 +7,14 @@ import '@fontsource-variable/manrope';
 import './index.css';
 import './i18n/index.ts';
 import { createRouter, followSession } from './app/router.tsx';
+import { followRoom } from './features/lobby/live-room.ts';
 import { queryClient } from './shared/query-client.ts';
 import { restoreSession } from './shared/session/session.ts';
 import { keepConnected } from './shared/socket/game-socket.ts';
 
 const router = createRouter();
 followSession(router);
+followRoom();
 keepConnected();
 // Pages without a loader need the session as well, for the header. Those with one report errors.
 restoreSession().catch(() => {});
