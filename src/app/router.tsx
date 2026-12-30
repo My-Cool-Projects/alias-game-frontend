@@ -1,22 +1,97 @@
-import { createBrowserRouter, type RouteObject } from 'react-router';
+import {
+  createBrowserRouter,
+  redirect,
+  type DataRouter,
+  type LoaderFunction,
+  type RouteObject,
+} from 'react-router';
 
-import { LandingPage } from '../features/landing/LandingPage.tsx';
 import { RulesPage } from '../features/rules/RulesPage.tsx';
+import { queryClient } from '../shared/query-client.ts';
+import { restoreSession, takeSessionEnd, useSession } from '../shared/session/session.ts';
+import { Wall } from '../shared/ui/Wall.tsx';
 import { ErrorPage } from './ErrorPage.tsx';
 import { NotFoundPage } from './NotFoundPage.tsx';
-import { PATHS } from './paths.ts';
+import { loginPath, PATHS } from './paths.ts';
 import { RootLayout } from './RootLayout.tsx';
+import { StartPage } from './StartPage.tsx';
+
+const startLoader: LoaderFunction = async () => {
+  await restoreSession();
+  const endedBy = takeSessionEnd();
+  return endedBy ? redirect(loginPath(endedBy)) : null;
+};
+
+/** For pages that make no sense to a signed-in player. */
+const guestLoader: LoaderFunction = async ({ url }) => {
+  // When the server cannot be asked, the form opens and reports it itself.
+  await restoreSession().catch(() => {});
+  const endedBy = takeSessionEnd();
+  if (endedBy && url.pathname === PATHS.login) return redirect(loginPath(endedBy));
+  return useSession.getState().status === 'player' ? redirect(PATHS.home) : null;
+};
 
 export const routes: RouteObject[] = [
   {
     Component: RootLayout,
     ErrorBoundary: ErrorPage,
+    HydrateFallback: () => <Wall>{null}</Wall>,
     children: [
-      { path: PATHS.home, Component: LandingPage },
+      { path: PATHS.home, loader: startLoader, Component: StartPage },
       { path: PATHS.rules, Component: RulesPage },
+      {
+        path: PATHS.login,
+        loader: guestLoader,
+        lazy: async () => ({
+          Component: (await import('../features/auth/LoginPage.tsx')).LoginPage,
+        }),
+      },
+      {
+        path: PATHS.register,
+        loader: guestLoader,
+        lazy: async () => ({
+          Component: (await import('../features/auth/RegisterPage.tsx')).RegisterPage,
+        }),
+      },
+      {
+        path: PATHS.forgot,
+        loader: guestLoader,
+        lazy: async () => ({
+          Component: (await import('../features/auth/ForgotPasswordPage.tsx')).ForgotPasswordPage,
+        }),
+      },
+      // Links from emails work for signed-in players too.
+      {
+        path: PATHS.activate,
+        lazy: async () => ({
+          Component: (await import('../features/auth/NewPasswordPage.tsx')).ActivatePage,
+        }),
+      },
+      {
+        path: PATHS.reset,
+        lazy: async () => ({
+          Component: (await import('../features/auth/NewPasswordPage.tsx')).ResetPasswordPage,
+        }),
+      },
+      {
+        path: PATHS.confirmEmail,
+        lazy: async () => ({
+          Component: (await import('../features/auth/ConfirmEmailPage.tsx')).ConfirmEmailPage,
+        }),
+      },
       { path: '*', Component: NotFoundPage },
     ],
   },
 ];
 
-export const router = createBrowserRouter(routes);
+/** Leaves the player's pages when the session ends while the app is open. */
+export function followSession(router: DataRouter): () => void {
+  return useSession.subscribe(({ status }, previous) => {
+    if (previous.status !== 'player' || status !== 'guest') return;
+    queryClient.clear();
+    const endedBy = takeSessionEnd();
+    void router.navigate(endedBy ? loginPath(endedBy) : PATHS.home);
+  });
+}
+
+export const createRouter = () => createBrowserRouter(routes);

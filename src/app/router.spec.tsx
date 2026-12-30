@@ -1,20 +1,14 @@
-import { render, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, type RouteObject } from 'react-router';
-import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it, vi } from 'vitest';
 
+import { open } from '../test/open.tsx';
 import { ErrorPage } from './ErrorPage.tsx';
-import { routes } from './router.tsx';
-
-function open(path: string, table: RouteObject[] = routes) {
-  render(<RouterProvider router={createMemoryRouter(table, { initialEntries: [path] })} />);
-}
 
 describe('pages', () => {
   it('shows the landing page and leads to the rules', async () => {
     open('/');
-    expect(screen.getByRole('heading', { level: 1, name: 'Don’t say it' })).toBeVisible();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Don’t say it' })).toBeVisible();
     expect(document.title).toBe('Alias Online: a word game for two teams');
 
     await userEvent.click(screen.getByRole('link', { name: 'Game rules' }));
@@ -43,7 +37,9 @@ describe('pages', () => {
 describe('language menu', () => {
   it('changes the language of the page and remembers it', async () => {
     open('/');
-    await userEvent.click(screen.getByRole('button', { name: 'Interface language: English' }));
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Interface language: English' }),
+    );
     expect(screen.getByRole('menuitemradio', { name: 'English' })).toBeChecked();
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'Українська' }));
 
@@ -54,7 +50,7 @@ describe('language menu', () => {
 
   it('works with the keyboard and gives the focus back', async () => {
     open('/');
-    const trigger = screen.getByRole('button', { name: /Interface language/ });
+    const trigger = await screen.findByRole('button', { name: /Interface language/ });
     trigger.focus();
     await userEvent.keyboard('{Enter}{ArrowDown}{Enter}');
     expect(document.documentElement.lang).toBe('ru');

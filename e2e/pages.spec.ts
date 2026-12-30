@@ -10,20 +10,23 @@ const SCREENS = [
   { name: '8K', width: 7680, height: 4320 },
 ];
 
+const PATHS = ['/', '/rules', '/nowhere', '/login', '/register', '/forgot', '/reset?token=x'];
+
 for (const { name, width, height } of SCREENS) {
   test(`fits the ${name} screen in every language`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     for (const language of ['en', 'ru', 'uk']) {
-      for (const path of ['/', '/rules', '/nowhere']) {
+      for (const path of PATHS) {
         await page.goto(path);
         await page.evaluate((code) => localStorage.setItem('alias.language', code), language);
         await page.reload();
         await expect(page.locator('html')).toHaveAttribute('lang', language);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
         await page.evaluate(() => document.fonts.ready);
 
         const faults = await page.evaluate(() => {
           const found: string[] = [];
-          for (const element of document.querySelectorAll('h1, h2, p, li, a, button')) {
+          for (const element of document.querySelectorAll('h1, h2, p, li, a, button, input')) {
             const box = element.getBoundingClientRect();
             if (box.left < -1 || box.right > innerWidth + 1) {
               found.push(`outside: ${element.textContent}`);
@@ -36,6 +39,7 @@ for (const { name, width, height } of SCREENS) {
         });
         expect(faults, `${language} ${path}`).toEqual([]);
 
+        if (path !== '/') continue;
         await page.locator('header button').click();
         for (const item of await page.getByRole('menuitemradio').all()) {
           await expect(item).toBeInViewport({ ratio: 1 });
