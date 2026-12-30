@@ -196,6 +196,9 @@ export const ru: Translation = {
   chat: {
     title: 'Чат',
     message: 'Сообщение',
+    hint: 'Подсказка команде',
+    answer: 'Ваш ответ',
+    answerLimit: 'до {{words}} слов',
     send: 'Отправить',
     unknownAuthor: 'Бывший игрок',
   },
@@ -316,6 +319,8 @@ export const ru: Translation = {
     ROUND_NOT_ACTIVE: 'Раунд закончился',
     NOT_YOUR_TURN: 'Ход другой команды. Писать можно будет после раунда.',
     SKIP_LIMIT: 'В этом раунде пропусков не осталось',
+    MAX_STRING_LENGTH_64: 'В ответе не больше 64 символов',
+    MAX_WORDS_5: 'В ответе не больше 5 слов',
     CHAT_RATE_LIMITED: 'Слишком много сообщений. Повторите через {{seconds}} с.',
     TOO_MANY_REQUESTS: 'Слишком много попыток. Повторите через {{minutes}} мин.',
     NETWORK_ERROR: 'Нет связи с сервером. Проверьте интернет и повторите.',

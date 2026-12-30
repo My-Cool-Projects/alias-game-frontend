@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { PageFrame } from '../../app/PageFrame.tsx';
 import { PaintedText } from '../../shared/ui/PaintedText.tsx';
-import { ChatForm } from '../chat/ChatForm.tsx';
+import { ChatForm, type ChatRole } from '../chat/ChatForm.tsx';
 import { ChatLog } from '../chat/ChatLog.tsx';
 import type { Room } from '../lobby/rooms-api.ts';
 import { useGame } from './game-store.ts';
@@ -37,6 +37,9 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
     room.players.find(({ userId }) => userId === round?.explainerId)?.nickname ??
     t('chat.unknownAuthor');
   const isExplaining = isMine && !isPaused && round.status === 'active';
+
+  const roleInRound: ChatRole = isMine ? 'hint' : isMyTurn ? 'answer' : 'reader';
+  const role = !isPaused && round?.status === 'active' ? roleInRound : 'message';
 
   const header = (
     <>
@@ -84,7 +87,7 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
         )}
       </div>
       <ChatLog code={room.code} height={isExplaining ? 'max-h-[30dvh]' : 'max-h-[40dvh]'} />
-      <ChatForm code={room.code} />
+      <ChatForm code={room.code} role={role} />
     </PageFrame>
   );
 }

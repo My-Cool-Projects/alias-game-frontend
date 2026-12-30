@@ -196,6 +196,9 @@ export const uk: Translation = {
   chat: {
     title: 'Чат',
     message: 'Повідомлення',
+    hint: 'Підказка команді',
+    answer: 'Ваша відповідь',
+    answerLimit: 'до {{words}} слів',
     send: 'Надіслати',
     unknownAuthor: 'Колишній гравець',
   },
@@ -316,6 +319,8 @@ export const uk: Translation = {
     ROUND_NOT_ACTIVE: 'Раунд закінчився',
     NOT_YOUR_TURN: 'Хід іншої команди. Писати можна буде після раунду.',
     SKIP_LIMIT: 'У цьому раунді пропусків не залишилось',
+    MAX_STRING_LENGTH_64: 'У відповіді не більше 64 символів',
+    MAX_WORDS_5: 'У відповіді не більше 5 слів',
     CHAT_RATE_LIMITED: 'Забагато повідомлень. Повторіть через {{seconds}} с.',
     TOO_MANY_REQUESTS: 'Забагато спроб. Повторіть через {{minutes}} хв.',
     NETWORK_ERROR: 'Немає зв’язку з сервером. Перевірте інтернет і повторіть.',
