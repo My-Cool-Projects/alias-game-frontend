@@ -204,6 +204,7 @@ export const en = {
     leave: 'Leave the game',
     roundOver: 'Round {{number}} is over',
     explained: '{{nickname}} explained',
+    explainerAway: '{{nickname}} is offline. The round ends unless they come back in',
     explainerGone: '{{nickname}} was gone, so the round ended early',
     // English uses only two of these forms; the other languages need all.
     points_one: '{{points}} point',

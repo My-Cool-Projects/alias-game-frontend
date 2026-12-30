@@ -204,6 +204,7 @@ export const ru: Translation = {
     leave: 'Выйти из игры',
     roundOver: 'Раунд {{number}} закончен',
     explained: 'Кто объяснял: {{nickname}}',
+    explainerAway: '{{nickname}} не в сети. Раунд закончится, если игрок не вернётся за',
     explainerGone: '{{nickname}} не в игре, поэтому раунд закончился раньше',
     points_one: '{{points}} очко',
     points_few: '{{points}} очка',

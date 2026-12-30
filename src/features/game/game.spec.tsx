@@ -235,6 +235,27 @@ describe('the pause', () => {
   });
 });
 
+describe('an explainer who is offline', () => {
+  const away = (version: number, explainerId: string) => {
+    const state = game(version, { explainerId, status: 'active' });
+    return { ...state, round: { ...state.round, explainerAwayUntil: iso(serverNow() + 15_000) } };
+  };
+
+  it('is told of with the time to come back', async () => {
+    receive('room:state', room);
+    await openGame(game(1, { explainerId: 'u3', status: 'active' }));
+    receive('game:state', away(2, 'u3'));
+    expect(await screen.findByText(/^Vetal is offline/)).toHaveTextContent(/come back in 0:1[45]$/);
+    receive('game:state', game(3, { explainerId: 'u3', status: 'active' }));
+    await waitFor(() => expect(screen.queryByText(/^Vetal is offline/)).toBeNull());
+  });
+
+  it('is not told of to themselves', async () => {
+    await openGame(away(1, 'u1'));
+    expect(screen.queryByText(/is offline/)).toBeNull();
+  });
+});
+
 describe('the word', () => {
   it('is on the wall of the explainer; a late older one is dropped', async () => {
     await openGame(game(1, { status: 'active' }));

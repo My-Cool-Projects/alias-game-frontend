@@ -19,6 +19,8 @@ const roundBody = z.object({
   endsAt: moment.nullable(),
   /** Only of a paused round. */
   remainingMs: z.number().nullable(),
+  /** The explainer is offline: the round ends then unless they come back. */
+  explainerAwayUntil: moment.nullable(),
   skipsUsed: z.number(),
   /** Of this round so far, oldest first. A server from before the field does not tell them. */
   guessedWords: z.array(z.object({ text: z.string(), guessedBy: z.string() })).default([]),

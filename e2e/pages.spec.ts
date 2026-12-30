@@ -97,6 +97,8 @@ const gameEvents = (code: string) => [
         status: 'active',
         endsAt: new Date(Date.now() + 3_600_000).toISOString(),
         remainingMs: null,
+        // Not told to the explainer.
+        explainerAwayUntil: new Date(Date.now() + 3_600_000).toISOString(),
         skipsUsed: 0,
       },
       serverTime: new Date().toISOString(),

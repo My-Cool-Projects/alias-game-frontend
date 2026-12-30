@@ -204,6 +204,7 @@ export const uk: Translation = {
     leave: 'Вийти з гри',
     roundOver: 'Раунд {{number}} завершено',
     explained: 'Хто пояснював: {{nickname}}',
+    explainerAway: '{{nickname}} не в мережі. Раунд закінчиться, якщо гравець не повернеться за',
     explainerGone: '{{nickname}} не в грі, тому раунд завершився раніше',
     points_one: '{{points}} очко',
     points_few: '{{points}} очки',

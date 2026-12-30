@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import { PageFrame } from '../../app/PageFrame.tsx';
 import { ChatForm, type ChatRole } from '../chat/ChatForm.tsx';
+import { useChat } from '../chat/chat-store.ts';
 import { ChatLog } from '../chat/ChatLog.tsx';
 import type { Room } from '../lobby/rooms-api.ts';
 import { useGame } from './game-store.ts';
+import { ExplainerAway } from './ExplainerAway.tsx';
 import { GamePause, PauseHeader } from './GamePause.tsx';
 import { GuessedWords } from './GuessedWords.tsx';
 import { RoundReady } from './RoundReady.tsx';
@@ -18,6 +20,8 @@ import { WordToExplain } from './WordToExplain.tsx';
 export function Game({ room, myId }: { room: Room; myId: string }) {
   const { t } = useTranslation();
   const { game, word, guessed, summary } = useGame();
+  // Also of those who left the room.
+  const names = useChat((state) => state.names);
   const titleId = useId();
   // Only the socket tells about the game: after a reload it comes a moment later than the room.
   if (game?.code !== room.code) {
@@ -38,6 +42,7 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
   );
   const explainer =
     room.players.find(({ userId }) => userId === round?.explainerId)?.nickname ??
+    (round && names[round.explainerId]) ??
     t('chat.unknownAuthor');
   const isExplaining = isMine && !isPaused && round.status === 'active';
 
@@ -89,6 +94,13 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
 
   return (
     <PageFrame header={header}>
+      {/* Always there, to be announced. */}
+      <div aria-live="polite" className="relative z-2 empty:hidden">
+        {isPaused && <span className="sr-only">{t('game.pause')}</span>}
+        {!isPaused && !isMine && round?.explainerAwayUntil != null && (
+          <ExplainerAway nickname={explainer} until={round.explainerAwayUntil} />
+        )}
+      </div>
       {summary ? (
         <RoundSummary
           summary={summary}
@@ -124,10 +136,6 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
           height={isExplaining ? 'max-h-[30dvh]' : 'max-h-[40dvh]'}
         />
       )}
-      {/* Always there, to be announced. */}
-      <div aria-live="polite" className="sr-only">
-        {isPaused && t('game.pause')}
-      </div>
       {/* Hidden only, so that what is written stays. */}
       <div hidden={summary !== null}>
         <ChatForm code={room.code} role={role} />
