@@ -1,6 +1,8 @@
 export const PATHS = {
   home: '/',
   rules: '/rules',
+  createRoom: '/create',
+  room: '/room/:code',
   login: '/login',
   register: '/register',
   forgot: '/forgot',
@@ -9,6 +11,8 @@ export const PATHS = {
   reset: '/reset',
   confirmEmail: '/confirm-email',
 } as const;
+
+export const roomPath = (code: string) => PATHS.room.replace(':code', code);
 
 /** What the login page can tell the player who was brought there. */
 const LOGIN_NOTICES = ['activated', 'password-changed', 'replaced', 'blocked', 'ended'] as const;

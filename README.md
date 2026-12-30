@@ -36,7 +36,7 @@ npm run build
 ```
 src/
 ├─ app/        router, layout, not found and error pages
-├─ features/   one folder per part of the product: landing, rules, auth, home
+├─ features/   one folder per part of the product: landing, rules, auth, home, lobby
 ├─ shared/     used by several features: UI, forms, API client, session
 ├─ i18n/       languages and their texts
 └─ assets/     the wall font

@@ -22,6 +22,14 @@ const startLoader: LoaderFunction = async () => {
   return endedBy ? redirect(loginPath(endedBy)) : null;
 };
 
+/** For pages that only a signed-in player can use. */
+const playerLoader: LoaderFunction = async () => {
+  await restoreSession();
+  const endedBy = takeSessionEnd();
+  if (endedBy) return redirect(loginPath(endedBy));
+  return useSession.getState().status === 'player' ? null : redirect(PATHS.login);
+};
+
 /** For pages that make no sense to a signed-in player. */
 const guestLoader: LoaderFunction = async ({ url }) => {
   // When the server cannot be asked, the form opens and reports it itself.
@@ -39,6 +47,20 @@ export const routes: RouteObject[] = [
     children: [
       { path: PATHS.home, loader: startLoader, Component: StartPage },
       { path: PATHS.rules, Component: RulesPage },
+      {
+        path: PATHS.createRoom,
+        loader: playerLoader,
+        lazy: async () => ({
+          Component: (await import('../features/lobby/CreateRoomPage.tsx')).CreateRoomPage,
+        }),
+      },
+      {
+        path: PATHS.room,
+        loader: playerLoader,
+        lazy: async () => ({
+          Component: (await import('../features/lobby/RoomPage.tsx')).RoomPage,
+        }),
+      },
       {
         path: PATHS.login,
         loader: guestLoader,

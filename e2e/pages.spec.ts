@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 const SCREENS = [
   { name: 'small phone', width: 360, height: 640 },
@@ -12,40 +12,100 @@ const SCREENS = [
 
 const PATHS = ['/', '/rules', '/nowhere', '/login', '/register', '/forgot', '/reset?token=x'];
 
-for (const { name, width, height } of SCREENS) {
-  test(`fits the ${name} screen in every language`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    for (const language of ['en', 'ru', 'uk']) {
-      for (const path of PATHS) {
-        await page.goto(path);
-        await page.evaluate((code) => localStorage.setItem('alias.language', code), language);
-        await page.reload();
-        await expect(page.locator('html')).toHaveAttribute('lang', language);
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-        await page.evaluate(() => document.fonts.ready);
+const CODE = 'K7P2QX9M';
+const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`];
 
-        const faults = await page.evaluate(() => {
-          const found: string[] = [];
-          for (const element of document.querySelectorAll('h1, h2, p, li, a, button, input')) {
-            const box = element.getBoundingClientRect();
-            if (box.left < -1 || box.right > innerWidth + 1) {
-              found.push(`outside: ${element.textContent}`);
-            }
-            if (element.matches('a, button') && box.height < 40) {
-              found.push(`too small: ${element.textContent}`);
-            }
+const LONG_TITLE = 'Путешествия и приключения';
+const TITLES = { en: 'Travel and adventures', ru: LONG_TITLE, uk: 'Подорожі та пригоди' };
+const ROOM = {
+  code: CODE,
+  language: 'uk',
+  theme: { id: 1, titles: TITLES },
+  roundSeconds: 60,
+  targetScore: 30,
+  hostId: 'u1',
+  players: Array.from({ length: 12 }, (_, index) => ({
+    userId: `u${index + 1}`,
+    nickname: `Player_with_name_${10 + index}`,
+  })),
+};
+const ANSWERS: Record<string, unknown> = {
+  'auth/refresh': { accessToken: 'token' },
+  me: {
+    id: 'u1',
+    email: 'a@example.com',
+    nickname: 'Player_with_name_10',
+    role: 'player',
+    uiLocale: 'en',
+  },
+  'me/room': ROOM,
+  [`rooms/${CODE}`]: ROOM,
+  themes: Array.from({ length: 12 }, (_, index) => ({
+    id: index + 1,
+    titles: TITLES,
+    words: { en: 9, ru: 9, uk: 9 },
+  })),
+};
+
+/** Signs a player in without a backend. */
+async function signIn(page: Page) {
+  await page.addInitScript(() => localStorage.setItem('alias.signedIn', '1'));
+  await page.route('**/api/v1/**', (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/api/v1/', '');
+    return route.fulfill({ json: ANSWERS[path] });
+  });
+}
+
+/** Every text and control of the pages is on the screen, in every language. */
+async function expectFit(page: Page, paths: string[]) {
+  for (const language of ['en', 'ru', 'uk']) {
+    for (const path of paths) {
+      await page.goto(path);
+      await page.evaluate((code) => localStorage.setItem('alias.language', code), language);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('lang', language);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      await page.evaluate(() => document.fonts.ready);
+
+      const faults = await page.evaluate(() => {
+        const found: string[] = [];
+        for (const element of document.querySelectorAll(
+          'h1, h2, p, li, dd, a, button, input, select, legend, label',
+        )) {
+          const box = element.getBoundingClientRect();
+          if (box.left < -1 || box.right > innerWidth + 1) {
+            found.push(`outside: ${element.textContent}`);
           }
-          return found;
-        });
-        expect(faults, `${language} ${path}`).toEqual([]);
-
-        if (path !== '/') continue;
-        await page.locator('header button').click();
-        for (const item of await page.getByRole('menuitemradio').all()) {
-          await expect(item).toBeInViewport({ ratio: 1 });
+          if (element.matches('a, button') && box.height < 40) {
+            found.push(`too small: ${element.textContent}`);
+          }
         }
+        return found;
+      });
+      expect(faults, `${language} ${path}`).toEqual([]);
+
+      if (path !== '/') continue;
+      await page.locator('header button').click();
+      for (const item of await page.getByRole('menuitemradio').all()) {
+        await expect(item).toBeInViewport({ ratio: 1 });
       }
     }
+  }
+}
+
+for (const { name, width, height } of SCREENS) {
+  test.describe(`${name} screen`, () => {
+    test.use({ viewport: { width, height } });
+
+    test("fits a guest's pages", async ({ page }) => {
+      await expectFit(page, PATHS);
+    });
+
+    test("fits a player's pages", async ({ page }) => {
+      await signIn(page);
+      await expectFit(page, PLAYER_PATHS);
+    });
   });
 }
 
