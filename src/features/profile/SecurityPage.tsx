@@ -6,6 +6,7 @@ import { PaintedText } from '../../shared/ui/PaintedText.tsx';
 import { Panel } from '../../shared/ui/Panel.tsx';
 import { TextLink } from '../../shared/ui/TextLink.tsx';
 import { useDocumentTitle } from '../../shared/use-document-title.ts';
+import { ChangeEmailForm } from './ChangeEmailForm.tsx';
 import { ChangePasswordForm } from './ChangePasswordForm.tsx';
 
 /** What the player signs in with. Every change needs the current password. */
@@ -22,6 +23,10 @@ export function SecurityPage() {
       <div className="grid items-start gap-4 md:grid-cols-2">
         <Panel title={t('profile.security.passwordTitle')}>
           <ChangePasswordForm email={email} />
+        </Panel>
+        <Panel title={t('profile.security.emailTitle')}>
+          {email && <p className="wrap-anywhere">{t('profile.security.emailNow', { email })}</p>}
+          <ChangeEmailForm />
         </Panel>
       </div>
       <div>

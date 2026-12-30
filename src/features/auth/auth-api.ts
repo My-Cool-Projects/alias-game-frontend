@@ -55,3 +55,7 @@ export const changePassword = (body: {
   password: string;
   passwordConfirmation: string;
 }) => postAsPlayer('/me/password', body);
+
+/** Emails a link to the new address; it makes the previous one stop working. */
+export const requestEmailChange = (body: { email: string; currentPassword: string }) =>
+  postAsPlayer('/me/email', body);

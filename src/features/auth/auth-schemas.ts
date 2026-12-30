@@ -33,6 +33,8 @@ export const registerSchema = z.object({
 
 export const emailSchema = z.object({ email });
 
+export const changeEmailSchema = z.object({ email, currentPassword });
+
 export const newPasswordSchema = z
   .object({
     password: z.string().min(8, 'MIN_STRING_LENGTH_8').max(128, 'MAX_STRING_LENGTH_128'),

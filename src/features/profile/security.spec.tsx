@@ -47,9 +47,10 @@ describe('security page', () => {
     answer('get', '/me/stats', 200, {});
     startSession('token');
     open('/profile');
-    await userEvent.click(await screen.findByRole('link', { name: 'Password' }));
+    await userEvent.click(await screen.findByRole('link', { name: 'Email and password' }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Lock and key' })).toBeVisible();
     expect(screen.getByRole('link', { current: 'page' })).toHaveTextContent('Profile');
+    expect(await screen.findByText('Now: marta@example.com')).toBeVisible();
   });
 });
 
@@ -82,5 +83,49 @@ describe('changing the password', () => {
     const current = card.getByLabelText('Current password');
     await waitFor(() => expect(current).toHaveAccessibleDescription('Wrong password'));
     expect(current).toHaveFocus();
+  });
+});
+
+describe('changing the email', () => {
+  it('sends a link to the new address', async () => {
+    const received = answer('post', '/me/email', 202);
+    const card = await openCard('Change the email');
+    await card.type('New email', 'new@example.com');
+    await card.type('Current password', OLD);
+    await card.submit();
+    expect(await card.findByText('new@example.com')).toBeVisible();
+    expect(received).toEqual([{ email: 'new@example.com', currentPassword: OLD }]);
+    expect(card.getByLabelText('Current password')).toHaveValue('');
+    expect(card.getByText('Now: marta@example.com')).toBeVisible();
+  });
+
+  it('shows the refusals under their fields', async () => {
+    const card = await openCard('Change the email');
+    await card.type('New email', profile.email);
+    await card.type('Current password', OLD);
+    const email = card.getByLabelText('New email');
+
+    refuse('post', '/me/email', 400, 'VALIDATION_FAILED', [{ field: 'email', code: 'SAME_EMAIL' }]);
+    await card.submit();
+    await waitFor(() => expect(email).toHaveAccessibleDescription('This is your email already'));
+
+    refuse('post', '/me/email', 409, 'EMAIL_TAKEN');
+    await card.type('New email', 'kit@example.com');
+    await card.submit();
+    await waitFor(() =>
+      expect(email).toHaveAccessibleDescription('There is already an account with this email'),
+    );
+  });
+
+  it('shows the new address after the link is opened here', async () => {
+    answer('post', '/auth/email/confirm', 204);
+    startSession('token');
+    const router = open('/profile/security');
+    expect(await screen.findByText('Now: marta@example.com')).toBeVisible();
+    answer('get', '/me', 200, { ...profile, email: 'new@example.com' });
+    await router.navigate('/confirm-email?token=t');
+    await userEvent.click(await screen.findByRole('link', { name: 'Continue' }));
+    await router.navigate('/profile/security');
+    expect(await screen.findByText('Now: new@example.com')).toBeVisible();
   });
 });
