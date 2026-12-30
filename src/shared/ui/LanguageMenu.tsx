@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { LANGUAGES } from '../../i18n/languages.ts';
 import { buttonStyles } from './button-styles.ts';
+import { Chevron } from './Chevron.tsx';
 
 /** The language of the interface. The words of a game have their own, set in its room. */
 export function LanguageMenu() {
@@ -16,13 +17,7 @@ export function LanguageMenu() {
         aria-label={`${t('language')}: ${current.name}`}
       >
         <span className="uppercase">{current.code}</span>
-        <svg
-          aria-hidden
-          viewBox="0 0 16 16"
-          className="size-4 fill-none stroke-current stroke-[2.5]"
-        >
-          <path d="M3 6l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <Chevron />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content

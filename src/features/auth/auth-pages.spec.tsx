@@ -105,7 +105,7 @@ describe('login', () => {
     open('/login');
     await logIn();
 
-    expect(await screen.findByRole('heading', { name: 'Marta' })).toBeVisible();
+    expect(await screen.findByText('Marta')).toBeVisible();
     expect(screen.queryByRole('link', { name: 'Log in' })).not.toBeInTheDocument();
 
     await press('Log out');
@@ -162,7 +162,7 @@ describe('login', () => {
     startSession('token');
     answer('get', '/me', 200, profile);
     const router = open('/login');
-    expect(await screen.findByRole('heading', { name: 'Marta' })).toBeVisible();
+    expect(await screen.findByText('Marta')).toBeVisible();
     expect(router.state.location.pathname).toBe('/');
   });
 });

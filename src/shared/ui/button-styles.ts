@@ -3,6 +3,7 @@ const BASE =
 
 const VARIANTS = {
   primary: 'bg-linear-100 from-sun to-orange text-wall',
+  accent: 'bg-linear-100 from-ink to-violet text-chalk',
   light: 'bg-chalk text-wall',
   outline: 'bg-panel text-chalk inset-ring-2 inset-ring-line',
 };

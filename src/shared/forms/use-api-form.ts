@@ -5,24 +5,24 @@ import type { z } from 'zod';
 
 import { ApiError } from '../api/api-error.ts';
 
-interface ApiFormOptions<Values extends FieldValues> {
+interface ApiFormOptions<Values extends FieldValues, Result> {
   /** The messages of its rules are error codes: see useErrorText. */
   schema: z.ZodType<Values, Values>;
   defaultValues: DefaultValues<Values>;
-  send: (values: Values) => Promise<unknown>;
-  onSuccess: (values: Values) => void;
+  send: (values: Values) => Promise<Result>;
+  onSuccess: (values: Values, result: Result) => void;
   /** Codes that concern one field, shown under it instead of over the form. */
   fieldOfCode?: Record<string, Path<Values>>;
 }
 
 /** A form that sends its values to the API and shows the API's field errors under the fields. */
-export function useApiForm<Values extends FieldValues>({
+export function useApiForm<Values extends FieldValues, Result>({
   schema,
   defaultValues,
   send,
   onSuccess,
   fieldOfCode = {},
-}: ApiFormOptions<Values>) {
+}: ApiFormOptions<Values, Result>) {
   const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues });
 
   const fieldErrorsOf = (error: Error) => {
@@ -37,7 +37,7 @@ export function useApiForm<Values extends FieldValues>({
 
   const mutation = useMutation({
     mutationFn: send,
-    onSuccess: (_, values) => onSuccess(values),
+    onSuccess: (result, values) => onSuccess(values, result),
     onError: (error) => {
       fieldErrorsOf(error).forEach(({ field, code }, index) => {
         form.setError(field, { type: 'server', message: code }, { shouldFocus: index === 0 });
