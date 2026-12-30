@@ -28,11 +28,29 @@ export function addMessages(code: string, added: ChatMessage[]): void {
   });
 }
 
-/** The player has just named the word. The server sends the answer itself right before that. */
-export function markGuessed(userId: string): void {
+/** Letters and digits only. The server decided already: this only finds the answer it meant. */
+const bare = (text: string) =>
+  text
+    .normalize()
+    .toLowerCase()
+    .replaceAll(/[^\p{L}\p{N}]/gu, '');
+
+/**
+ * Marks the answer that named the word. Told again (a snapshot repeats the words of its round), a
+ * word changes nothing: its player may have written it once more since.
+ */
+export function markGuessed(word: { number: number; text: string; guessedBy: string }): void {
   useChat.setState(({ messages, guessed }) => {
-    const right = messages.findLast((one) => one.userId === userId && one.kind === 'answer');
-    return right ? { guessed: [...guessed, right.id] } : {};
+    const answers = messages.filter(
+      ({ kind, userId, number, text }) =>
+        kind === 'answer' &&
+        userId === word.guessedBy &&
+        number === word.number &&
+        bare(text) === bare(word.text),
+    );
+    const right = answers.at(-1);
+    if (!right || answers.some(({ id }) => guessed.includes(id))) return {};
+    return { guessed: [...guessed, right.id] };
   });
 }
 

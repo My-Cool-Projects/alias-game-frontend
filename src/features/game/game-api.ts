@@ -20,6 +20,8 @@ const roundBody = z.object({
   /** Only of a paused round. */
   remainingMs: z.number().nullable(),
   skipsUsed: z.number(),
+  /** Of this round so far, oldest first. A server from before the field does not tell them. */
+  guessedWords: z.array(z.object({ text: z.string(), guessedBy: z.string() })).default([]),
 });
 
 export const gameBody = z.object({

@@ -17,6 +17,8 @@ export const chatMessageBody = z.object({
   userId: z.string(),
   kind: z.enum(['lobby', 'explanation', 'answer']),
   text: z.string(),
+  /** The round of a hint or an answer. */
+  number: z.number().nullable(),
 });
 
 export const chatHistoryBody = z.object({

@@ -7,10 +7,7 @@ interface GameStore {
   game: GameState | null;
   /** The word to explain, for the explainer only. It must not leave the memory of the page. */
   word: SecretWord | null;
-  /**
-   * The words guessed in this game while the page was connected, oldest first. No snapshot has
-   * them: those from before a reload are unknown.
-   */
+  /** The words guessed in this game, oldest first; of rounds before a reload unknown. */
   guessed: GuessedWord[];
   /** How far the server's clock is ahead of the one here, in ms; null until the server tells. */
   clockOffset: number | null;
@@ -23,13 +20,27 @@ export const useGame = create<GameStore>()(() => EMPTY);
 const isOlder = (one: GameState, other: GameState) =>
   one.startedAt === other.startedAt ? one.version < other.version : one.startedAt < other.startedAt;
 
+/** A word is guessed once in a game, but told more than once: at once and by every snapshot. */
+const join = (words: GuessedWord[], more: GuessedWord[]) => [
+  ...words,
+  ...more.filter(({ text }) => !words.some((word) => word.text === text)),
+];
+
+/** The words guessed in the open round, as its snapshot has them. */
+export const guessedIn = ({ code, round }: GameState): GuessedWord[] =>
+  round?.guessedWords.map((word) => ({ code, number: round.number, ...word })) ?? [];
+
 /** Snapshots come from several servers, so they may come out of order. */
 export function rememberGame(game: GameState): void {
-  useGame.setState(({ game: known }) => {
+  useGame.setState(({ game: known, word, guessed }) => {
     const isSame = known?.code === game.code && known.startedAt === game.startedAt;
     if (known?.code === game.code && isOlder(game, known)) return {};
     // The rounds of a new game are counted from 1 again.
-    return isSame ? { game } : { game, word: null, guessed: [] };
+    if (!isSame) return { game, word: null, guessed: guessedIn(game) };
+    // The snapshot first: it has the words missed during a break, in their order.
+    const before = guessed.filter(({ number }) => number !== game.round?.number);
+    const now = guessed.filter(({ number }) => number === game.round?.number);
+    return { game, word, guessed: [...before, ...join(guessedIn(game), now)] };
   });
 }
 
@@ -44,7 +55,7 @@ export function rememberWord(word: SecretWord): void {
 }
 
 export const rememberGuessed = (word: GuessedWord) =>
-  useGame.setState(({ guessed }) => ({ guessed: [...guessed, word] }));
+  useGame.setState(({ guessed }) => ({ guessed: join(guessed, [word]) }));
 
 /**
  * Every message is late by its way here, which makes the server's clock look behind. The largest

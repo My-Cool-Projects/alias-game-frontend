@@ -112,6 +112,7 @@ const message = (code: string, id: number) => ({
   id: `${id}`,
   clientId: `${id}`,
   userId: 'u3',
+  number: 12,
 });
 
 /** As much of Socket.IO's server as a client needs to connect. It answers nothing. */
