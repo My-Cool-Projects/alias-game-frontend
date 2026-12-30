@@ -5,6 +5,7 @@ import { FormError } from '../../shared/forms/FormError.tsx';
 import { sendEvent } from '../../shared/socket/game-socket.ts';
 import { buttonStyles } from '../../shared/ui/button-styles.ts';
 import { PlayerList } from './PlayerList.tsx';
+import type { HostAction } from './PlayerMenu.tsx';
 import { TEAM_MAX_PLAYERS, TEAMS, type Room, type TeamNumber } from './rooms-api.ts';
 
 const COLORS: Record<TeamNumber, string> = {
@@ -12,12 +13,16 @@ const COLORS: Record<TeamNumber, string> = {
   2: 'from-plum to-rose',
 };
 
+type Action = { event: 'team:join'; teamNo: TeamNumber } | { event: HostAction; userId: string };
+
 export function Teams({ room, myId }: { room: Room; myId: string }) {
   const { t } = useTranslation();
-  // The room comes with the new team as `room:state`.
-  const pick = useMutation({
-    mutationFn: (teamNo: TeamNumber) => sendEvent('team:join', { code: room.code, teamNo }),
+  // The room comes back changed as `room:state`.
+  const act = useMutation({
+    mutationFn: ({ event, ...payload }: Action) =>
+      sendEvent(event, { code: room.code, ...payload }),
   });
+  const onHostAction = (event: HostAction, userId: string) => act.mutate({ event, userId });
   const withoutTeam = room.players.filter(({ teamNo }) => teamNo === null);
 
   return (
@@ -26,6 +31,7 @@ export function Teams({ room, myId }: { room: Room; myId: string }) {
         {TEAMS.map((teamNo) => {
           const players = room.players.filter((player) => player.teamNo === teamNo);
           const isMine = players.some(({ userId }) => userId === myId);
+          const canMove = !isMine && room.status === 'lobby';
           const isFull = players.length >= TEAM_MAX_PLAYERS;
           return (
             <section
@@ -41,16 +47,16 @@ export function Teams({ room, myId }: { room: Room; myId: string }) {
                   {t('lobby.teamSize', { size: players.length, max: TEAM_MAX_PLAYERS })}
                 </p>
               </div>
-              <PlayerList room={room} players={players} myId={myId} />
+              <PlayerList room={room} players={players} myId={myId} onHostAction={onHostAction} />
               {isMine && <p>{t('lobby.myTeam')}</p>}
-              {!isMine && isFull && <p>{t('errors.TEAM_FULL')}</p>}
-              {!isMine && !isFull && (
+              {canMove && isFull && <p>{t('errors.TEAM_FULL')}</p>}
+              {canMove && !isFull && (
                 <button
                   type="button"
                   aria-label={t('lobby.joinTeam', { number: teamNo })}
-                  aria-disabled={pick.isPending}
+                  aria-disabled={act.isPending}
                   onClick={() => {
-                    if (!pick.isPending) pick.mutate(teamNo);
+                    if (!act.isPending) act.mutate({ event: 'team:join', teamNo });
                   }}
                   className={`${buttonStyles({ variant: 'light' })} aria-disabled:opacity-60`}
                 >
@@ -62,7 +68,7 @@ export function Teams({ room, myId }: { room: Room; myId: string }) {
         })}
       </div>
       <div className="relative z-2">
-        <FormError error={pick.error} />
+        <FormError error={act.error} />
       </div>
       {withoutTeam.length > 0 && (
         <section
@@ -72,7 +78,7 @@ export function Teams({ room, myId }: { room: Room; myId: string }) {
           <h2 id="no-team" className="text-[1.1rem] leading-tight font-extrabold text-chalk">
             {t('lobby.noTeam')}
           </h2>
-          <PlayerList room={room} players={withoutTeam} myId={myId} />
+          <PlayerList room={room} players={withoutTeam} myId={myId} onHostAction={onHostAction} />
         </section>
       )}
     </>

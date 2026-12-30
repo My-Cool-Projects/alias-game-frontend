@@ -23,6 +23,7 @@ const ROOM = {
   theme: { id: 1, titles: TITLES },
   roundSeconds: 60,
   targetScore: 30,
+  status: 'lobby',
   hostId: 'u1',
   version: 1,
   players: Array.from({ length: 12 }, (_, index) => ({

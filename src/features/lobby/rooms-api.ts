@@ -16,6 +16,7 @@ export const ROUND_SECONDS = [30, 60, 90] as const;
 
 export const TEAMS = [1, 2] as const;
 export type TeamNumber = (typeof TEAMS)[number];
+export const TEAM_MIN_PLAYERS = 2;
 export const TEAM_MAX_PLAYERS = 6;
 
 const titles = z.record(z.enum(GAME_LANGUAGES), z.string());
@@ -42,6 +43,7 @@ export const roomBody = z.object({
   theme: z.object({ id: z.number(), titles }),
   roundSeconds: z.number(),
   targetScore: z.number(),
+  status: z.enum(['lobby', 'playing']),
   hostId: z.string(),
   /** Goes up with every change: a snapshot with a lower one is older. */
   version: z.number(),

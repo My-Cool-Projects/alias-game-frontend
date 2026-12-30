@@ -12,12 +12,14 @@ export interface Choice {
 interface ChoiceFieldProps extends ComponentProps<'input'> {
   label: string;
   options: Choice[];
+  /** The chosen one, when the form does not keep it itself. */
+  value?: string;
   /** An error code. */
   error?: string;
 }
 
 /** One of a few options, all of them in sight. */
-export function ChoiceField({ label, options, error, ...input }: ChoiceFieldProps) {
+export function ChoiceField({ label, options, value: chosen, error, ...input }: ChoiceFieldProps) {
   const id = useId();
   const { fieldError } = useErrorText();
   return (
@@ -34,6 +36,7 @@ export function ChoiceField({ label, options, error, ...input }: ChoiceFieldProp
               {...input}
               type="radio"
               value={value}
+              checked={chosen === undefined ? undefined : value === chosen}
               className="size-4.5 flex-none accent-ink"
             />
             <span className="min-w-0 wrap-anywhere">{text}</span>

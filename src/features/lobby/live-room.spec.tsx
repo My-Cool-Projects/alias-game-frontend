@@ -22,6 +22,7 @@ const room = {
   theme: { id: 7, titles: { en: 'Travel', ru: 'Путешествия', uk: 'Подорожі' } },
   roundSeconds: 60,
   targetScore: 30,
+  status: 'lobby',
   hostId: 'u1',
   version: 2,
   players: [marta],

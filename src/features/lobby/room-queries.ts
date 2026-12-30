@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { queryClient } from '../../shared/query-client.ts';
 import { clearChat } from '../chat/chat-store.ts';
+import { rememberRemoved } from './removed.ts';
 import { getMyRoom, getRoom, getThemes, type Room } from './rooms-api.ts';
 
 export const themesQuery = queryOptions({ queryKey: ['themes'], queryFn: getThemes });
@@ -31,6 +32,7 @@ function newest(room: Room): Room {
 
 /** Keeps a snapshot of the room the player is in, so its page opens at once and stays current. */
 export function rememberEntered(room: Room): void {
+  rememberRemoved(null);
   const current = newest(room);
   queryClient.setQueryData(myRoomQuery.queryKey, current);
   queryClient.setQueryData(roomQuery(room.code).queryKey, current);

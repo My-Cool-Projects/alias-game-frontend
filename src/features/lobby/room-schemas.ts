@@ -23,10 +23,15 @@ const isTargetScore = (text: string) => {
   return Number.isInteger(score) && score >= TARGET_SCORE.min && score <= TARGET_SCORE.max;
 };
 
+export const targetScoreSchema = z
+  .string()
+  .trim()
+  .refine(isTargetScore, 'TARGET_SCORE_OUT_OF_RANGE');
+
 /** The values as the inputs hold them: text. */
 export const newRoomSchema = z.object({
   language: z.enum(GAME_LANGUAGES),
   themeId: z.string(),
   roundSeconds: z.string(),
-  targetScore: z.string().trim().refine(isTargetScore, 'TARGET_SCORE_OUT_OF_RANGE'),
+  targetScore: targetScoreSchema,
 });

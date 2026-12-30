@@ -14,22 +14,13 @@ import { rememberEntered } from './room-queries.ts';
 import { newRoomSchema, TARGET_SCORE } from './room-schemas.ts';
 import {
   createRoom,
-  GAME_LANGUAGES,
   isGameLanguage,
   ROUND_SECONDS,
   type GameLanguage,
   type Theme,
 } from './rooms-api.ts';
-import { languageName, useThemeTitle } from './use-room-text.ts';
-
-const LANGUAGE_OPTIONS = GAME_LANGUAGES.map((language) => ({
-  value: language,
-  label: languageName(language),
-  lang: language,
-}));
-
-const themesIn = (themes: Theme[], language: GameLanguage) =>
-  themes.filter(({ words }) => words[language] > 0);
+import { LANGUAGE_OPTIONS, themesIn } from './theme-options.ts';
+import { useThemeTitle } from './use-room-text.ts';
 
 const firstThemeIn = (themes: Theme[], language: GameLanguage) =>
   String(themesIn(themes, language)[0]?.id ?? '');

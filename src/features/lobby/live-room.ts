@@ -6,6 +6,7 @@ import { useSession } from '../../shared/session/session.ts';
 import { onConnected, onServerEvent, sendEvent } from '../../shared/socket/game-socket.ts';
 import { chatHistoryBody, chatMessageBody } from '../chat/chat-api.ts';
 import { addMessages, clearChat, rememberNames } from '../chat/chat-store.ts';
+import { rememberRemoved } from './removed.ts';
 import { myRoomQuery, rememberEntered, rememberLeft, setOnline } from './room-queries.ts';
 import { roomBody } from './rooms-api.ts';
 
@@ -40,16 +41,21 @@ export function followRoom(): () => void {
       z.object({ userId: z.string(), online: z.boolean() }),
       setOnline,
     ),
-    onServerEvent('room:kicked', z.object({ code: z.string() }), forgetRoom),
+    onServerEvent('room:kicked', z.object({ code: z.string() }), ({ code }) => {
+      rememberRemoved(code);
+      forgetRoom();
+    }),
     onServerEvent('chat:history', chatHistoryBody, ({ code, messages }) =>
       addMessages(code, messages),
     ),
     onServerEvent('chat:message', chatMessageBody, (message) =>
       addMessages(message.code, [message]),
     ),
-    // The next player on this page must not read the chat of this one.
+    // The next player on this page must not see what concerns this one.
     useSession.subscribe(({ status }) => {
-      if (status === 'guest') clearChat();
+      if (status !== 'guest') return;
+      clearChat();
+      rememberRemoved(null);
     }),
   ];
   return () => stops.forEach((stop) => stop());

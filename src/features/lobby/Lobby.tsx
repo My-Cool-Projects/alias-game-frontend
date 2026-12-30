@@ -10,6 +10,7 @@ import { buttonStyles } from '../../shared/ui/button-styles.ts';
 import { ChatForm } from '../chat/ChatForm.tsx';
 import { ChatLog } from '../chat/ChatLog.tsx';
 import { CopyLinkButton } from './CopyLinkButton.tsx';
+import { HostPanel } from './HostPanel.tsx';
 import { rememberLeft, roomQuery } from './room-queries.ts';
 import { RoomCode } from './RoomCode.tsx';
 import { leaveRoom, type Room } from './rooms-api.ts';
@@ -21,6 +22,7 @@ export function Lobby({ room, myId }: { room: Room; myId: string }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { code } = room;
+  const isLobby = room.status === 'lobby';
   const leave = useMutation({
     mutationFn: () => leaveRoom(code),
     onSuccess: async () => {
@@ -61,7 +63,14 @@ export function Lobby({ room, myId }: { room: Room; myId: string }) {
           <ChatLog code={code} />
           <ChatForm code={code} />
         </div>
-        <RoomSettings room={room} />
+        {isLobby && room.hostId === myId ? (
+          <HostPanel room={room} />
+        ) : (
+          <RoomSettings
+            room={room}
+            note={t(isLobby ? 'lobby.room.waitForHost' : 'lobby.room.inGame')}
+          />
+        )}
       </div>
     </PageFrame>
   );
