@@ -31,9 +31,18 @@ export const gameBody = z.object({
   /** Of this game: the next one in the room starts over. */
   version: z.number(),
   status: z.enum(['active', 'paused', 'finished', 'aborted']),
+  /** Only of a paused game: it ends without a winner then. */
+  pausedUntil: moment.nullable(),
   startedAt: moment,
   teams: z.array(teamBody),
-  players: z.array(z.object({ userId: z.string(), teamNo: z.literal(TEAMS) })),
+  players: z.array(
+    z.object({
+      userId: z.string(),
+      teamNo: z.literal(TEAMS),
+      /** Left the room; may come back while the game runs. */
+      left: z.boolean(),
+    }),
+  ),
   round: roundBody.nullable(),
   serverTime: moment,
 });

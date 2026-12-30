@@ -27,6 +27,7 @@ const players = Object.entries(nicknames).map(([userId, nickname], index) => ({
   nickname,
   teamNo: (index % 2) + 1,
   online: true,
+  left: false,
 }));
 const room = {
   code: CODE,
@@ -46,6 +47,7 @@ const game = (version: number, explainerId: string, status: 'ready' | 'active', 
   code: CODE,
   version,
   status: 'active',
+  pausedUntil: null,
   startedAt: at(0),
   teams: [
     { teamNo: 1, score: 0 },

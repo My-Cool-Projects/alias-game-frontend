@@ -16,8 +16,8 @@ const CODE = 'K7P2QX9M';
 /** Rooms with a running game by who explains: the player, their team, the other team. */
 const GAMES: Record<string, string> = { EXPLA234: 'u1', GUESS234: 'u3', WATCH234: 'u2' };
 const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH'];
-/** Rooms after a round and after the game. */
-const RESULTS = ['SUMMA234', 'ENDED234'];
+/** Rooms after a round, after the game and in a pause. */
+const RESULTS = ['SUMMA234', 'ENDED234', 'PAUSE234'];
 const GAME_PATHS = [...Object.keys(GAMES), ...RESULTS].map((code) => `/room/${code}`);
 
 const LONG_TITLE = 'Путешествия и приключения';
@@ -79,12 +79,17 @@ const gameEvents = (code: string) => [
       code,
       version: 1,
       status: 'active',
+      pausedUntil: null,
       startedAt: new Date().toISOString(),
       teams: [
         { teamNo: 1, score: 100 },
         { teamNo: 2, score: 100 },
       ],
-      players: ROOM.players.map(({ userId }, index) => ({ userId, teamNo: (index % 2) + 1 })),
+      players: ROOM.players.map(({ userId }, index) => ({
+        userId,
+        teamNo: (index % 2) + 1,
+        left: false,
+      })),
       round: {
         number: 12,
         teamNo: GAMES[code] === 'u2' ? 2 : 1,
@@ -124,6 +129,24 @@ const resultEvents = (code: string) => {
   // Team 1 explained round 12, the next one is of team 2.
   const [[event, state]] = gameEvents(code) as [[string, { round: object }]];
   const results = ['guessed', 'skipped', 'guessed', 'guessed', 'expired'];
+  const paused = {
+    ...state,
+    status: 'paused',
+    pausedUntil: new Date(Date.now() + 180_000).toISOString(),
+    players: ROOM.players.map(({ userId }, index) => ({
+      userId,
+      teamNo: (index % 2) + 1,
+      left: index > 1,
+    })),
+    round: {
+      ...state.round,
+      explainerId: 'u1',
+      status: 'paused',
+      endsAt: null,
+      remainingMs: 42_000,
+    },
+  };
+  if (code === 'PAUSE234') return [[event, paused]];
   const next = { number: 13, teamNo: 2, explainerId: 'u2', status: 'ready', endsAt: null };
   return [
     [event, { ...state, round: { ...state.round, teamNo: 1, explainerId: 'u1' } }],
@@ -198,7 +221,9 @@ async function expectFit(page: Page, paths: string[]) {
       // An answer the app cannot read gives a page that fits too, but the wrong one.
       await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
       if (RESULTS.some((code) => path.endsWith(code))) {
-        await expect(page.locator('main button:visible')).toHaveCount(1);
+        await expect(page.locator('main button:visible')).toHaveCount(
+          path.endsWith('PAUSE234') ? 2 : 1,
+        );
       }
       if (GAMES[path.replace('/room/', '')]) {
         await expect(page.getByRole('timer')).toBeVisible();
