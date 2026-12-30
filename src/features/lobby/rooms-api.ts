@@ -45,6 +45,7 @@ export const roomBody = z.object({
   targetScore: z.number(),
   status: z.enum(['lobby', 'playing']),
   hostId: z.string(),
+  rules: z.object({ skipLimit: z.number(), skipPenalty: z.number() }),
   /** Goes up with every change: a snapshot with a lower one is older. */
   version: z.number(),
   players: z.array(playerBody),

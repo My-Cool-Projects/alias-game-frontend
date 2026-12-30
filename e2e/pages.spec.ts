@@ -27,6 +27,7 @@ const ROOM = {
   targetScore: 30,
   status: 'lobby',
   hostId: 'u1',
+  rules: { skipLimit: 3, skipPenalty: 1 },
   version: 1,
   players: Array.from({ length: 12 }, (_, index) => ({
     userId: `u${index + 1}`,
@@ -79,6 +80,11 @@ const GAME_EVENTS = [
       },
       serverTime: new Date().toISOString(),
     },
+  ],
+  // About the longest the dictionary may have.
+  [
+    'word:assigned',
+    { code: GAME_CODE, number: 12, wordNumber: 1, text: 'Широкоформатная достопримечательность' },
   ],
 ];
 

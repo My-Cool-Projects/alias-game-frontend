@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { ApiError } from '../../shared/api/api-error.ts';
 import { sendEvent } from '../../shared/socket/game-socket.ts';
 import { TEAMS } from '../lobby/rooms-api.ts';
 
@@ -18,6 +19,7 @@ const roundBody = z.object({
   endsAt: moment.nullable(),
   /** Only of a paused round. */
   remainingMs: z.number().nullable(),
+  skipsUsed: z.number(),
 });
 
 export const gameBody = z.object({
@@ -34,7 +36,26 @@ export const gameBody = z.object({
 
 export const roundStartedBody = z.object({ serverTime: moment });
 
+export const wordBody = z.object({
+  code: z.string(),
+  /** The round. */
+  number: z.number(),
+  /** The place of the word in its round. */
+  wordNumber: z.number(),
+  text: z.string(),
+});
+
 export type GameState = z.infer<typeof gameBody>;
 export type Round = z.infer<typeof roundBody>;
+export type SecretWord = z.infer<typeof wordBody>;
 
 export const startRound = (code: string) => sendEvent('round:start', { code });
+
+export async function skipWord({ code, wordNumber }: SecretWord): Promise<void> {
+  try {
+    await sendEvent('word:skip', { code, wordNumber });
+  } catch (error) {
+    // Guessed or skipped a moment ago: the next word is on its way.
+    if (!(error instanceof ApiError && error.code === 'WORD_CHANGED')) throw error;
+  }
+}

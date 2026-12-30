@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { startSession } from '../../shared/session/session.ts';
+import { endSession, startSession } from '../../shared/session/session.ts';
 import { keepConnected } from '../../shared/socket/game-socket.ts';
 import { fakeSocket } from '../../test/fake-socket.ts';
 import { open } from '../../test/open.tsx';
@@ -28,6 +28,7 @@ const room = {
   targetScore: 30,
   status: 'playing',
   hostId: 'u1',
+  rules: { skipLimit: 3, skipPenalty: 1 },
   version: 5,
   players: Object.entries(nicknames).map(([userId, nickname]) => ({
     userId,
@@ -83,6 +84,13 @@ const game = (version: number, options: RoundOptions = {}, more: object = {}) =>
   serverTime: iso(serverNow()),
   ...more,
 });
+const word = (wordNumber: number, text: string, number = 1) => ({
+  code: CODE,
+  number,
+  wordNumber,
+  text,
+});
+
 let stops: (() => void)[];
 
 beforeEach(() => {
@@ -113,6 +121,7 @@ const scores = () =>
   within(screen.getByRole('region', { name: 'Score' }))
     .getAllByRole('heading')
     .map((heading) => heading.closest('div')?.parentElement?.textContent);
+const skipButton = () => screen.getByRole('button', { name: /^Skip|^No skips/ });
 
 describe('the turn', () => {
   it('is of the explainer, who starts the round', async () => {
@@ -181,6 +190,70 @@ describe('the timer', () => {
   });
 });
 
+describe('the word', () => {
+  it('is on the wall of the explainer; a late older one is dropped', async () => {
+    await openGame(game(1, { status: 'active' }));
+    receive('word:assigned', word(2, 'anchor'));
+    expect(await screen.findByText('anchor')).toBeInTheDocument();
+    receive('word:assigned', word(1, 'lighthouse'));
+    await act(async () => {});
+    expect(screen.queryByText('lighthouse')).toBeNull();
+  });
+
+  it('is not shown after its round', async () => {
+    await openGame(game(1, { status: 'active' }));
+    receive('word:assigned', word(1, 'anchor'));
+    await screen.findByText('anchor');
+    receive('game:state', game(2, { number: 2, explainerId: 'u2' }));
+    await waitFor(() => expect(screen.queryByText('anchor')).toBeNull());
+  });
+
+  it('is skipped by its number', async () => {
+    await openGame(game(1, { status: 'active', skipsUsed: 1 }));
+    receive('word:assigned', word(4, 'anchor'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Skip, −1 (2 left)' }));
+    expect(fakeSocket.sent).toEqual([
+      { event: 'word:skip', payload: { code: CODE, wordNumber: 4 } },
+    ]);
+  });
+
+  it('that has just been guessed is not an error to skip', async () => {
+    await openGame(game(1, { status: 'active' }));
+    receive('word:assigned', word(1, 'anchor'));
+    await screen.findByText('anchor');
+    fakeSocket.answer = () => ({ ok: false, code: 'WORD_CHANGED' });
+    await userEvent.click(skipButton());
+    await waitFor(() => expect(skipButton()).toHaveAttribute('aria-disabled', 'false'));
+    expect(screen.queryByText(/The server did not manage/)).toBeNull();
+  });
+
+  it('keeps an error only until the next word', async () => {
+    await openGame(game(1, { status: 'active' }));
+    receive('word:assigned', word(1, 'anchor'));
+    await screen.findByText('anchor');
+    fakeSocket.answer = () => ({ ok: false, code: 'INTERNAL_ERROR' });
+    await userEvent.click(skipButton());
+    expect(await screen.findByText(/The server did not manage/)).toBeVisible();
+    receive('word:assigned', word(2, 'lighthouse'));
+    await waitFor(() => expect(screen.queryByText(/The server did not manage/)).toBeNull());
+  });
+
+  it('cannot be skipped when the skips are used', async () => {
+    await openGame(game(1, { status: 'active', skipsUsed: 3 }));
+    receive('word:assigned', word(4, 'anchor'));
+    await screen.findByText('anchor');
+    await userEvent.click(skipButton());
+    expect(skipButton()).toHaveTextContent('No skips left');
+    expect(fakeSocket.sent).toEqual([]);
+  });
+
+  it('leaves the memory with the session', () => {
+    receive('word:assigned', word(1, 'anchor'));
+    act(() => endSession());
+    expect(useGame.getState().word).toBeNull();
+  });
+});
+
 describe('the snapshots', () => {
   it('that are older than the shown one are dropped', async () => {
     await openGame(game(5, { number: 3 }));
@@ -191,8 +264,10 @@ describe('the snapshots', () => {
 
   it('of a new game win over those of the last one, whatever the version', async () => {
     await openGame(game(50, { number: 9, status: 'active' }));
+    receive('word:assigned', word(1, 'anchor', 9));
     receive('game:state', game(1, {}, { startedAt: iso(Date.parse(STARTED_AT) + 60_000) }));
     expect(await screen.findByRole('heading', { level: 1, name: 'Round 1' })).toBeVisible();
+    expect(useGame.getState().word).toBeNull();
     receive('game:state', game(51, { number: 9 }));
     await act(async () => {});
     expect(screen.getByRole('heading', { level: 1, name: 'Round 1' })).toBeVisible();

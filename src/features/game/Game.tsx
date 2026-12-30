@@ -10,11 +10,12 @@ import { LeaveGame } from './LeaveGame.tsx';
 import { RoundReady } from './RoundReady.tsx';
 import { RoundTimer } from './RoundTimer.tsx';
 import { TeamScores } from './TeamScores.tsx';
+import { WordToExplain } from './WordToExplain.tsx';
 
 /** The room while its game runs. */
 export function Game({ room, myId }: { room: Room; myId: string }) {
   const { t } = useTranslation();
-  const game = useGame((store) => store.game);
+  const { game, word } = useGame();
   // Only the socket tells about the game: after a reload it comes a moment later than the room.
   if (game?.code !== room.code) {
     return (
@@ -35,6 +36,7 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
   const explainer =
     room.players.find(({ userId }) => userId === round?.explainerId)?.nickname ??
     t('chat.unknownAuthor');
+  const isExplaining = isMine && !isPaused && round.status === 'active';
 
   const header = (
     <>
@@ -73,8 +75,15 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
             isMyTurn={isMyTurn}
           />
         )}
+        {isExplaining && word?.number === round.number && (
+          <WordToExplain
+            word={word}
+            skipsLeft={room.rules.skipLimit - round.skipsUsed}
+            skipPenalty={room.rules.skipPenalty}
+          />
+        )}
       </div>
-      <ChatLog code={room.code} height="max-h-[40dvh]" />
+      <ChatLog code={room.code} height={isExplaining ? 'max-h-[30dvh]' : 'max-h-[40dvh]'} />
       <ChatForm code={room.code} />
     </PageFrame>
   );

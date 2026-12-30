@@ -1,15 +1,17 @@
 import { create } from 'zustand';
 
-import type { GameState } from './game-api.ts';
+import type { GameState, SecretWord } from './game-api.ts';
 
 interface GameStore {
   /** The newest snapshot of the running game. */
   game: GameState | null;
+  /** The word to explain, for the explainer only. It must not leave the memory of the page. */
+  word: SecretWord | null;
   /** How far the server's clock is ahead of the one here, in ms; null until the server tells. */
   clockOffset: number | null;
 }
 
-const EMPTY: GameStore = { game: null, clockOffset: null };
+const EMPTY: GameStore = { game: null, word: null, clockOffset: null };
 
 export const useGame = create<GameStore>()(() => EMPTY);
 
@@ -18,9 +20,22 @@ const isOlder = (one: GameState, other: GameState) =>
 
 /** Snapshots come from several servers, so they may come out of order. */
 export function rememberGame(game: GameState): void {
-  useGame.setState(({ game: known }) =>
-    known?.code === game.code && isOlder(game, known) ? {} : { game },
-  );
+  useGame.setState(({ game: known, word }) => {
+    const isSame = known?.code === game.code && known.startedAt === game.startedAt;
+    if (known?.code === game.code && isOlder(game, known)) return {};
+    // The rounds of a new game are counted from 1 again.
+    return { game, word: isSame ? word : null };
+  });
+}
+
+export function rememberWord(word: SecretWord): void {
+  useGame.setState(({ word: known }) => {
+    const isOld =
+      known !== null &&
+      (word.number < known.number ||
+        (word.number === known.number && word.wordNumber < known.wordNumber));
+    return isOld ? {} : { word };
+  });
 }
 
 /**

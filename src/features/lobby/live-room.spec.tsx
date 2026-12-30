@@ -24,6 +24,7 @@ const room = {
   targetScore: 30,
   status: 'lobby',
   hostId: 'u1',
+  rules: { skipLimit: 3, skipPenalty: 1 },
   version: 2,
   players: [marta],
 };
