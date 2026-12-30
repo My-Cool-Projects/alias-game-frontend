@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PageFrame } from '../../app/PageFrame.tsx';
@@ -6,6 +7,7 @@ import { ChatForm, type ChatRole } from '../chat/ChatForm.tsx';
 import { ChatLog } from '../chat/ChatLog.tsx';
 import type { Room } from '../lobby/rooms-api.ts';
 import { useGame } from './game-store.ts';
+import { GuessedWords } from './GuessedWords.tsx';
 import { LeaveGame } from './LeaveGame.tsx';
 import { RoundReady } from './RoundReady.tsx';
 import { RoundTimer } from './RoundTimer.tsx';
@@ -15,7 +17,8 @@ import { WordToExplain } from './WordToExplain.tsx';
 /** The room while its game runs. */
 export function Game({ room, myId }: { room: Room; myId: string }) {
   const { t } = useTranslation();
-  const { game, word } = useGame();
+  const { game, word, guessed } = useGame();
+  const titleId = useId();
   // Only the socket tells about the game: after a reload it comes a moment later than the room.
   if (game?.code !== room.code) {
     return (
@@ -41,18 +44,27 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
   const roleInRound: ChatRole = isMine ? 'hint' : isMyTurn ? 'answer' : 'reader';
   const role = !isPaused && round?.status === 'active' ? roleInRound : 'message';
 
+  const guessedNow = guessed.filter(({ number }) => number === round?.number);
+  const roundTitle = round ? t('game.round', { number: round.number }) : t('game.title');
+
   const header = (
     <>
       <TeamScores game={game} myId={myId} explainer={explainer} />
       <header className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[1.2rem] leading-tight font-extrabold">
-            {round ? t('game.round', { number: round.number }) : t('game.title')}
+          <h1 id={titleId} className="text-[1.2rem] leading-tight font-extrabold">
+            {guessedNow.length > 0 ? t('game.guessed') : roundTitle}
           </h1>
-          {round?.status === 'active' && !isMine && (
-            <p className="wrap-anywhere">{t('game.explains', { nickname: explainer })}</p>
+          {guessedNow.length > 0 ? (
+            <GuessedWords words={guessedNow} labelledBy={titleId} />
+          ) : (
+            <>
+              {round?.status === 'active' && !isMine && (
+                <p className="wrap-anywhere">{t('game.explains', { nickname: explainer })}</p>
+              )}
+              <p>{t('game.target', { score: room.targetScore })}</p>
+            </>
           )}
-          <p>{t('game.target', { score: room.targetScore })}</p>
         </div>
         {round && <RoundTimer round={round} roundMs={room.roundSeconds * 1000} />}
       </header>
@@ -86,7 +98,11 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
           />
         )}
       </div>
-      <ChatLog code={room.code} height={isExplaining ? 'max-h-[30dvh]' : 'max-h-[40dvh]'} />
+      <ChatLog
+        code={room.code}
+        guessPoints={room.rules.guessPoints}
+        height={isExplaining ? 'max-h-[30dvh]' : 'max-h-[40dvh]'}
+      />
       <ChatForm code={room.code} role={role} />
     </PageFrame>
   );

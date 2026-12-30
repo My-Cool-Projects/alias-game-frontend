@@ -7,11 +7,13 @@ interface ChatState {
   code: string | null;
   /** In the order of the server. */
   messages: ChatMessage[];
+  /** Ids of the answers that named the word. */
+  guessed: string[];
   /** Nicknames by user id, also of players who left: messages only have the id. */
   names: Record<string, string>;
 }
 
-const EMPTY: ChatState = { code: null, messages: [], names: {} };
+const EMPTY: ChatState = { code: null, messages: [], guessed: [], names: {} };
 
 export const useChat = create<ChatState>()(() => EMPTY);
 
@@ -23,6 +25,14 @@ export function addMessages(code: string, added: ChatMessage[]): void {
     const known = state.code === code ? state.messages : [];
     const all = new Map([...known, ...added].map((message) => [message.id, message]));
     return { code, messages: [...all.values()].sort(byId) };
+  });
+}
+
+/** The player has just named the word. The server sends the answer itself right before that. */
+export function markGuessed(userId: string): void {
+  useChat.setState(({ messages, guessed }) => {
+    const right = messages.findLast((one) => one.userId === userId && one.kind === 'answer');
+    return right ? { guessed: [...guessed, right.id] } : {};
   });
 }
 

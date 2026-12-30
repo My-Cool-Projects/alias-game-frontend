@@ -176,6 +176,7 @@ export const ru: Translation = {
     score: 'Счёт',
     round: 'Раунд {{number}}',
     target: 'Очков для победы: {{score}}',
+    guessed: 'Угадано в раунде',
     timeLeft: 'Осталось времени',
     yourTurn: 'Ваш ход',
     yourTeam: 'Ваша команда',

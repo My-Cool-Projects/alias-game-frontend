@@ -45,9 +45,18 @@ export const wordBody = z.object({
   text: z.string(),
 });
 
+export const wordGuessedBody = z.object({
+  code: z.string(),
+  /** The round. */
+  number: z.number(),
+  text: z.string(),
+  guessedBy: z.string(),
+});
+
 export type GameState = z.infer<typeof gameBody>;
 export type Round = z.infer<typeof roundBody>;
 export type SecretWord = z.infer<typeof wordBody>;
+export type GuessedWord = z.infer<typeof wordGuessedBody>;
 
 export const startRound = (code: string) => sendEvent('round:start', { code });
 

@@ -28,7 +28,7 @@ const room = {
   targetScore: 30,
   status: 'playing',
   hostId: 'u1',
-  rules: { skipLimit: 3, skipPenalty: 1 },
+  rules: { guessPoints: 1, skipLimit: 3, skipPenalty: 1 },
   version: 5,
   players: Object.entries(nicknames).map(([userId, nickname]) => ({
     userId,

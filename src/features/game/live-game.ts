@@ -1,6 +1,13 @@
 import { onConnected, onServerEvent } from '../../shared/socket/game-socket.ts';
-import { gameBody, roundStartedBody, wordBody } from './game-api.ts';
-import { forgetServerTime, rememberGame, rememberServerTime, rememberWord } from './game-store.ts';
+import { markGuessed } from '../chat/chat-store.ts';
+import { gameBody, roundStartedBody, wordBody, wordGuessedBody } from './game-api.ts';
+import {
+  forgetServerTime,
+  rememberGame,
+  rememberGuessed,
+  rememberServerTime,
+  rememberWord,
+} from './game-store.ts';
 
 /** Keeps the running game as the server sees it. Returns how to stop. See also `followRoom`. */
 export function followGame(): () => void {
@@ -14,6 +21,10 @@ export function followGame(): () => void {
       rememberServerTime(serverTime),
     ),
     onServerEvent('word:assigned', wordBody, rememberWord),
+    onServerEvent('word:guessed', wordGuessedBody, (word) => {
+      rememberGuessed(word);
+      markGuessed(word.guessedBy);
+    }),
   ];
   return () => stops.forEach((stop) => stop());
 }

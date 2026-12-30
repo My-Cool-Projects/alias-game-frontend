@@ -36,7 +36,7 @@ const room = {
   targetScore: 30,
   status: 'playing',
   hostId: 'u2',
-  rules: { skipLimit: 3, skipPenalty: 1 },
+  rules: { guessPoints: 1, skipLimit: 3, skipPenalty: 1 },
   version: 5,
   players,
 };
@@ -168,6 +168,49 @@ describe('the field', () => {
     await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''));
     expect(screen.queryByText(/No connection to the server/)).toBeNull();
     expect(lines()).toEqual(['Marta: anchor']);
+  });
+});
+
+describe('a right answer', () => {
+  const guess = (text: string, guessedBy: string, number = 1) =>
+    receive('word:guessed', { code: CODE, number, text, guessedBy });
+  const words = () =>
+    within(screen.getByRole('list', { name: 'Guessed in the round' }))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+
+  it('is marked in the chat, and only it', async () => {
+    await openGame(game(1, 'u1', 'active'));
+    receive('chat:message', message('1', 'u1', 'on a ship', { kind: 'explanation' }));
+    receive('chat:message', message('2', 'u3', 'mast'));
+    receive('chat:message', message('3', 'u3', 'anchor!'));
+    guess('Anchor', 'u3');
+    receive('chat:message', message('4', 'u3', 'sail'));
+    const all = ['Marta: on a ship', 'Vetal: mast', 'Vetal: anchor! +1', 'Vetal: sail'];
+    expect(lines()).toEqual(all);
+    // The history of a new connection does not know the mark.
+    receive('chat:history', { code: CODE, messages: [message('3', 'u3', 'anchor!')] });
+    expect(lines()).toEqual(all);
+  });
+
+  it('joins the words of the round, the newest first', async () => {
+    await openGame(game(1, 'u1', 'active'));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Round 1');
+    guess('Anchor', 'u3');
+    guess('Lighthouse', 'u3');
+    expect(words()).toEqual(['Lighthouse', 'Anchor']);
+    receive('game:state', game(2, 'u2', 'ready', 2));
+    expect(await screen.findByRole('heading', { name: 'Round 2' })).toBeVisible();
+    receive('game:state', game(3, 'u2', 'active', 2));
+    guess('Ticket', 'u4', 2);
+    expect(words()).toEqual(['Ticket']);
+  });
+
+  it('is forgotten in a new game', async () => {
+    await openGame(game(1, 'u1', 'active'));
+    guess('Anchor', 'u3');
+    receive('game:state', { ...game(1, 'u1', 'active'), startedAt: at(500) });
+    expect(await screen.findByRole('heading', { name: 'Round 1' })).toBeVisible();
   });
 });
 

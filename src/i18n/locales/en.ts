@@ -176,6 +176,7 @@ export const en = {
     score: 'Score',
     round: 'Round {{number}}',
     target: 'Points to win: {{score}}',
+    guessed: 'Guessed in the round',
     timeLeft: 'Time left',
     yourTurn: 'Your turn',
     yourTeam: 'Your team',

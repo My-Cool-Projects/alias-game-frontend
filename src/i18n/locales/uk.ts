@@ -176,6 +176,7 @@ export const uk: Translation = {
     score: 'Рахунок',
     round: 'Раунд {{number}}',
     target: 'Очок для перемоги: {{score}}',
+    guessed: 'Вгадано в раунді',
     timeLeft: 'Залишилось часу',
     yourTurn: 'Ваш хід',
     yourTeam: 'Ваша команда',
