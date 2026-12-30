@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import type { GameState, GuessedWord, RoundSummary, SecretWord } from './game-api.ts';
+import type { GameEnded, GameState, GuessedWord, RoundSummary, SecretWord } from './game-api.ts';
 
 interface GameStore {
   /** The newest snapshot of the running game. */
@@ -9,8 +9,15 @@ interface GameStore {
   word: SecretWord | null;
   /** The words guessed in this game, oldest first; of rounds before a reload unknown. */
   guessed: GuessedWord[];
+  /**
+   * The game that ran before the room became a lobby. The room tells that apart from the game, so
+   * `round:ended` and `game:ended` may come after it.
+   */
+  over: GameState | null;
   /** The last round, until the player has read about it or the next one runs. */
   summary: RoundSummary | null;
+  /** How the last game ended, until the player goes back to the lobby or a new one starts. */
+  ended: (GameEnded & { game: GameState }) | null;
   /** How far the server's clock is ahead of the one here, in ms; null until the server tells. */
   clockOffset: number | null;
 }
@@ -19,7 +26,9 @@ const EMPTY: GameStore = {
   game: null,
   word: null,
   guessed: [],
+  over: null,
   summary: null,
+  ended: null,
   clockOffset: null,
 };
 
@@ -43,11 +52,14 @@ const isNextRunning = ({ round }: GameState, { number }: RoundSummary) =>
 
 /** Snapshots come from several servers, so they may come out of order. */
 export function rememberGame(game: GameState): void {
-  useGame.setState(({ game: known, word, guessed, summary }) => {
+  useGame.setState(({ game: known, word, guessed, over, summary }) => {
     const isSame = known?.code === game.code && known.startedAt === game.startedAt;
     if (known?.code === game.code && isOlder(game, known)) return {};
+    // One that is late: that game is over.
+    if (over?.code === game.code && over.startedAt >= game.startedAt) return {};
     // The rounds of a new game are counted from 1 again.
-    if (!isSame) return { game, word: null, guessed: guessedIn(game), summary: null };
+    if (!isSame)
+      return { game, word: null, guessed: guessedIn(game), over: null, summary: null, ended: null };
     // The snapshot first: it has the words missed during a break, in their order.
     const before = guessed.filter(({ number }) => number !== game.round?.number);
     const now = guessed.filter(({ number }) => number === game.round?.number);
@@ -73,12 +85,35 @@ export function rememberWord(word: SecretWord): void {
 export const rememberGuessed = (word: GuessedWord) =>
   useGame.setState(({ guessed }) => ({ guessed: join(guessed, [word]) }));
 
+/** Of the running game, or of the one that has just ended: see `over`. */
 export const rememberSummary = (summary: RoundSummary) =>
-  useGame.setState(({ game }) =>
-    game?.code !== summary.code || isNextRunning(game, summary) ? {} : { summary },
-  );
+  useGame.setState(({ game, over }) => {
+    const played = game ?? over;
+    return played?.code !== summary.code || isNextRunning(played, summary) ? {} : { summary };
+  });
 
 export const closeSummary = () => useGame.setState({ summary: null });
+
+export const rememberEnded = (ended: GameEnded) =>
+  useGame.setState(({ game, over, summary }) => {
+    const played = game ?? over;
+    if (played?.code !== ended.code) return {};
+    // A game that is cut short may still have the summary of an earlier round open.
+    const isLast = summary?.number === played.round?.number;
+    return { ended: { ...ended, game: played }, summary: isLast ? summary : null };
+  });
+
+/** The room is a lobby again. */
+export const forgetGame = () =>
+  useGame.setState(({ game, over }) => ({
+    game: null,
+    word: null,
+    guessed: [],
+    clockOffset: null,
+    over: game ?? over,
+  }));
+
+export const closeResults = () => useGame.setState({ summary: null, ended: null });
 
 /**
  * Every message is late by its way here, which makes the server's clock look behind. The largest

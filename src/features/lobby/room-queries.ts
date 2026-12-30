@@ -2,6 +2,7 @@ import { queryOptions } from '@tanstack/react-query';
 
 import { queryClient } from '../../shared/query-client.ts';
 import { clearChat } from '../chat/chat-store.ts';
+import { closeResults } from '../game/game-store.ts';
 import { rememberRemoved } from './removed.ts';
 import { getMyRoom, getRoom, getThemes, type Room } from './rooms-api.ts';
 
@@ -54,4 +55,5 @@ export function setOnline({ userId, online }: { userId: string; online: boolean 
 export function rememberLeft(): void {
   queryClient.setQueryData(myRoomQuery.queryKey, null);
   clearChat();
+  closeResults();
 }

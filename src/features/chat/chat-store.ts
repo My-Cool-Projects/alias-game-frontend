@@ -59,4 +59,7 @@ export function rememberNames(players: { userId: string; nickname: string }[]): 
   useChat.setState(({ names }) => ({ names: { ...names, ...seen } }));
 }
 
+/** The names stay: the same players go on. */
+export const clearMessages = () => useChat.setState({ messages: [], guessed: [] });
+
 export const clearChat = () => useChat.setState(EMPTY);

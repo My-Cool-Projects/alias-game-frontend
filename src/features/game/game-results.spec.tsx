@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -91,6 +91,7 @@ const openGame = async (state: object) => {
   receive('game:state', state);
   await screen.findByRole('region', { name: 'Score' });
 };
+const lobby = { ...room, status: 'lobby', version: 6 };
 const ended = (more: object = {}) => ({
   code: CODE,
   number: 1,
@@ -112,6 +113,16 @@ const scored = (state: ReturnType<typeof game>, one: number, two = 0) => ({
     { teamNo: 1, score: one },
     { teamNo: 2, score: two },
   ],
+});
+const gameEnded = (more: object = {}) => ({
+  code: CODE,
+  reason: 'score',
+  winnerTeam: 1,
+  teams: [
+    { teamNo: 1, score: 31 },
+    { teamNo: 2, score: 27 },
+  ],
+  ...more,
 });
 /** A painted text is on the page twice: to be seen and to be read aloud. */
 const painted = (text: string) => screen.getAllByText(text)[0];
@@ -172,5 +183,89 @@ describe('the summary of a round', () => {
     expect(screen.getByText('Vetal was gone, so the round ended early')).toBeVisible();
     expect(screen.getByText('No word was shown.')).toBeVisible();
     expect(painted('0 points')).toBeInTheDocument();
+  });
+});
+
+describe('the end of a game', () => {
+  const endGame = (more?: object) => {
+    receive('game:ended', gameEnded(more));
+    receive('room:state', lobby);
+  };
+
+  it('comes after the summary of the last round and leads to a fresh lobby', async () => {
+    await openGame(scored(game(1, 'u3', 'active'), 31, 27));
+    const said = { code: CODE, clientId: 'c', userId: 'u3', number: 1, createdAt: at(1) };
+    receive('chat:message', { ...said, id: '1', kind: 'answer', text: 'mast' });
+    receive('round:ended', ended());
+    endGame();
+    receive('chat:message', { ...said, id: '2', kind: 'lobby', number: null, text: 'good game' });
+
+    expect(screen.getByText('This was the last round.')).toBeVisible();
+    await goOn();
+    expect(painted('Victory!')).toBeInTheDocument();
+    expect(screen.getByText('31 : 27')).toBeVisible();
+    expect(screen.getByText('Team 1 won: Marta, Vetal')).toBeVisible();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Back to the lobby' }));
+    const log = await screen.findByRole('log');
+    expect(
+      within(log)
+        .getAllByRole('listitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Vetal: good game']);
+  });
+
+  it.each([
+    [{ winnerTeam: 2 }, 'Defeat', 'Team 2 won: Oksana, Kit'],
+    [{ reason: 'noWords', winnerTeam: null }, 'Draw!', 'The teams have the same score.'],
+    [{ reason: 'abandoned', winnerTeam: null }, 'No winner', /fewer than 2 players online/],
+    [{ reason: 'interrupted', winnerTeam: null }, 'No winner', /server was down/],
+  ])('is told for %j', async (more, title, text) => {
+    await openGame(game(1, 'u3', 'active'));
+    endGame(more);
+    expect(painted(title)).toBeInTheDocument();
+    expect(screen.getByText(text)).toBeVisible();
+  });
+
+  it('drops the open summary of an earlier round when the game is cut short', async () => {
+    await openGame(game(1, 'u3', 'active'));
+    receive('round:ended', ended());
+    receive('game:state', game(2, 'u2', 'ready', 2));
+    endGame({ reason: 'abandoned', winnerTeam: null });
+    expect(screen.getByRole('heading', { name: 'The game is over' })).toBeVisible();
+  });
+
+  it('gives way to a new game, not to a late snapshot of the old one', async () => {
+    await openGame(game(1, 'u3', 'active'));
+    endGame();
+    receive('game:state', game(9, 'u3', 'active'));
+    expect(screen.getByRole('heading', { name: 'The game is over' })).toBeVisible();
+    receive('room:state', { ...room, version: 7 });
+    receive('game:state', { ...game(1, 'u3', 'ready'), startedAt: at(900) });
+    expect(screen.getByRole('heading', { name: 'Round 1' })).toBeVisible();
+  });
+
+  it('is told as well when the room says first that it is a lobby', async () => {
+    await openGame(scored(game(1, 'u3', 'active'), 31, 27));
+    receive('room:state', lobby);
+    receive('chat:message', {
+      ...{ code: CODE, clientId: 'c', userId: 'u3', number: 1, createdAt: at(1) },
+      ...{ id: '1', kind: 'answer', text: 'anchor' },
+    });
+    receive('round:ended', ended());
+    receive('game:ended', gameEnded());
+    expect(await screen.findByRole('heading', { name: 'Round 1 is over' })).toBeVisible();
+    await goOn();
+    expect(screen.getByText('Team 1 won: Marta, Vetal')).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Back to the lobby' }));
+    expect(within(await screen.findByRole('log')).queryAllByRole('listitem')).toEqual([]);
+  });
+
+  it('missed during a break, it leads to the lobby', async () => {
+    await openGame(game(1, 'u3', 'active'));
+    receive('round:ended', ended());
+    receive('room:state', lobby);
+    expect(await screen.findByRole('button', { name: 'Leave' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
   });
 });

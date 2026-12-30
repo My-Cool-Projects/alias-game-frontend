@@ -16,8 +16,8 @@ const CODE = 'K7P2QX9M';
 /** Rooms with a running game by who explains: the player, their team, the other team. */
 const GAMES: Record<string, string> = { EXPLA234: 'u1', GUESS234: 'u3', WATCH234: 'u2' };
 const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH'];
-/** Rooms after a round. */
-const RESULTS = ['SUMMA234'];
+/** Rooms after a round and after the game. */
+const RESULTS = ['SUMMA234', 'ENDED234'];
 const GAME_PATHS = [...Object.keys(GAMES), ...RESULTS].map((code) => `/room/${code}`);
 
 const LONG_TITLE = 'Путешествия и приключения';
@@ -127,19 +127,36 @@ const resultEvents = (code: string) => {
   const next = { number: 13, teamNo: 2, explainerId: 'u2', status: 'ready', endsAt: null };
   return [
     [event, { ...state, round: { ...state.round, teamNo: 1, explainerId: 'u1' } }],
-    [
-      'round:ended',
-      {
-        code,
-        number: 12,
-        reason: 'explainerGone',
-        teamNo: 1,
-        explainerId: 'u1',
-        words: WORDS.map((text, index) => ({ text, result: results[index] })),
-        points: 2,
-      },
-    ],
-    ['game:state', { ...state, version: 2, round: { ...state.round, ...next } }],
+    ...(code === 'SUMMA234'
+      ? [
+          [
+            'round:ended',
+            {
+              code,
+              number: 12,
+              reason: 'explainerGone',
+              teamNo: 1,
+              explainerId: 'u1',
+              words: WORDS.map((text, index) => ({ text, result: results[index] })),
+              points: 2,
+            },
+          ],
+          ['game:state', { ...state, version: 2, round: { ...state.round, ...next } }],
+        ]
+      : [
+          [
+            'game:ended',
+            {
+              code,
+              reason: 'score',
+              winnerTeam: 1,
+              teams: [
+                { teamNo: 1, score: 131 },
+                { teamNo: 2, score: 127 },
+              ],
+            },
+          ],
+        ]),
   ];
 };
 

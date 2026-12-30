@@ -69,9 +69,18 @@ export const roundEndedBody = z.object({
   points: z.number(),
 });
 
+export const gameEndedBody = z.object({
+  code: z.string(),
+  reason: z.enum(['score', 'noWords', 'abandoned', 'interrupted']),
+  /** Null: a draw, or a game that does not count. */
+  winnerTeam: z.literal(TEAMS).nullable(),
+  teams: z.array(teamBody),
+});
+
 export type GameState = z.infer<typeof gameBody>;
 export type TeamScore = z.infer<typeof teamBody>;
 export type RoundSummary = z.infer<typeof roundEndedBody>;
+export type GameEnded = z.infer<typeof gameEndedBody>;
 export type Round = z.infer<typeof roundBody>;
 export type SecretWord = z.infer<typeof wordBody>;
 export type GuessedWord = z.infer<typeof wordGuessedBody>;
