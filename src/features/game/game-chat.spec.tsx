@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { startSession } from '../../shared/session/session.ts';
+import { useConnection } from '../../shared/socket/connection.ts';
 import { keepConnected } from '../../shared/socket/game-socket.ts';
 import { fakeSocket } from '../../test/fake-socket.ts';
 import { open } from '../../test/open.tsx';
@@ -159,6 +160,18 @@ describe('the field', () => {
     await userEvent.type(await screen.findByRole('textbox', { name: 'Your answer' }), '{Enter}');
     expect(await screen.findByText('No more than 64 characters in an answer')).toBeVisible();
     expect(fakeSocket.sent).toEqual([]);
+  });
+
+  it('sends nothing while the connection is lost, and keeps what is written', async () => {
+    await openGame(game(1, 'u3', 'active'));
+    act(() => useConnection.setState({ status: 'lost' }));
+    await userEvent.type(screen.getByRole('textbox'), 'anchor{Enter}');
+    expect(screen.getByRole('button', { name: 'Send' })).toHaveAttribute('aria-disabled', 'true');
+    expect(fakeSocket.sent).toEqual([]);
+    act(() => useConnection.setState({ status: 'online' }));
+    await userEvent.type(screen.getByRole('textbox'), '{Enter}');
+    expect(fakeSocket.sent).toHaveLength(1);
+    expect(fakeSocket.sent[0]).toMatchObject({ payload: { text: 'anchor' } });
   });
 
   it('is cleared when the message comes back though its answer was lost', async () => {

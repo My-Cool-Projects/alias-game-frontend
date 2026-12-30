@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ApiError } from '../../shared/api/api-error.ts';
+import { useConnection } from '../../shared/socket/connection.ts';
 import { FormError } from '../../shared/forms/FormError.tsx';
 import {
   ANSWER_MAX_LENGTH,
@@ -46,6 +47,8 @@ export function ChatForm({ code, role = 'message' }: { code: string; role?: Chat
     onSuccess: (_, sent) => finish(sent),
   });
   const { reset } = send;
+  // The notice of the page tells why nothing can be sent.
+  const isLost = useConnection(({ status }) => status === 'lost');
 
   // A message on the wall has been taken, even when the answer got lost with the connection.
   useEffect(
@@ -70,7 +73,7 @@ export function ChatForm({ code, role = 'message' }: { code: string; role?: Chat
 
   const submit = () => {
     const trimmed = text.trim();
-    if (!trimmed || send.isPending) return;
+    if (!trimmed || send.isPending || isLost) return;
     if (unanswered.current?.text !== trimmed) {
       unanswered.current = { clientId: crypto.randomUUID(), text: trimmed };
     }
@@ -98,7 +101,7 @@ export function ChatForm({ code, role = 'message' }: { code: string; role?: Chat
         event.preventDefault();
         submit();
       }}
-      className="relative z-2 flex flex-col gap-2.5"
+      className={`relative z-2 flex flex-col gap-2.5 ${isLost ? 'opacity-60' : ''}`}
     >
       <div className="flex items-end gap-3 rounded-[1.6rem] bg-chalk p-2 pl-5 text-wall has-[textarea:focus-visible]:outline-3 has-[textarea:focus-visible]:outline-offset-3 has-[textarea:focus-visible]:outline-chalk">
         <label htmlFor={id} className="sr-only">
@@ -123,7 +126,7 @@ export function ChatForm({ code, role = 'message' }: { code: string; role?: Chat
         <button
           type="submit"
           aria-label={t('chat.send')}
-          aria-disabled={send.isPending}
+          aria-disabled={send.isPending || isLost}
           className="grid size-12 flex-none place-items-center rounded-full bg-ink text-chalk"
         >
           <svg

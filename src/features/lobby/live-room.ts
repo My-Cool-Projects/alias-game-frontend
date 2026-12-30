@@ -6,7 +6,7 @@ import { useSession } from '../../shared/session/session.ts';
 import { onConnected, onServerEvent, sendEvent } from '../../shared/socket/game-socket.ts';
 import { chatHistoryBody, chatMessageBody } from '../chat/chat-api.ts';
 import { addMessages, clearChat, clearMessages, rememberNames } from '../chat/chat-store.ts';
-import { clearGame, forgetGame, useGame } from '../game/game-store.ts';
+import { clearGame, forgetGame, rememberMissedEnd, useGame } from '../game/game-store.ts';
 import { rememberRemoved } from './removed.ts';
 import { myRoomQuery, rememberEntered, rememberLeft, setOnline } from './room-queries.ts';
 import { roomBody } from './rooms-api.ts';
@@ -19,8 +19,10 @@ function forgetRoom(): void {
 
 /** Asks for what happened during a break. The answer comes as `room:state` and `chat:history`. */
 async function syncRoom(): Promise<void> {
+  const wasPlaying = useGame.getState().game !== null;
   try {
     await sendEvent('room:sync');
+    if (wasPlaying) rememberMissedEnd();
   } catch (error) {
     if (error instanceof ApiError && error.code === 'NOT_IN_ROOM') return forgetRoom();
     // Another break: the next connection asks again. Anything else: the page asks over REST.

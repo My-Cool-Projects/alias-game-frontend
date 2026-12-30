@@ -232,6 +232,7 @@ export const en = {
       abandoned: 'A team had fewer than 2 players online for too long. The game does not count.',
       interrupted: 'The server was down for too long. The game does not count.',
     },
+    endMissed: 'The game ended while you were offline.',
     toLobby: 'Back to the lobby',
   },
   chat: {

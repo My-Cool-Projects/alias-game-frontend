@@ -18,6 +18,8 @@ interface GameStore {
   summary: RoundSummary | null;
   /** How the last game ended, until the player goes back to the lobby or a new one starts. */
   ended: (GameEnded & { game: GameState }) | null;
+  /** The game ended while the page had no connection, and nobody tells how. */
+  isEndMissed: boolean;
   /** How far the server's clock is ahead of the one here, in ms; null until the server tells. */
   clockOffset: number | null;
 }
@@ -29,6 +31,7 @@ const EMPTY: GameStore = {
   over: null,
   summary: null,
   ended: null,
+  isEndMissed: false,
   clockOffset: null,
 };
 
@@ -59,7 +62,15 @@ export function rememberGame(game: GameState): void {
     if (over?.code === game.code && over.startedAt >= game.startedAt) return {};
     // The rounds of a new game are counted from 1 again.
     if (!isSame)
-      return { game, word: null, guessed: guessedIn(game), over: null, summary: null, ended: null };
+      return {
+        game,
+        word: null,
+        guessed: guessedIn(game),
+        over: null,
+        summary: null,
+        ended: null,
+        isEndMissed: false,
+      };
     // The snapshot first: it has the words missed during a break, in their order.
     const before = guessed.filter(({ number }) => number !== game.round?.number);
     const now = guessed.filter(({ number }) => number === game.round?.number);
@@ -100,7 +111,11 @@ export const rememberEnded = (ended: GameEnded) =>
     if (played?.code !== ended.code) return {};
     // A game that is cut short may still have the summary of an earlier round open.
     const isLast = summary?.number === played.round?.number;
-    return { ended: { ...ended, game: played }, summary: isLast ? summary : null };
+    return {
+      isEndMissed: false,
+      ended: { ...ended, game: played },
+      summary: isLast ? summary : null,
+    };
   });
 
 /** The room is a lobby again. */
@@ -113,7 +128,12 @@ export const forgetGame = () =>
     over: game ?? over,
   }));
 
-export const closeResults = () => useGame.setState({ summary: null, ended: null });
+/** After a break: the room is as the server sees it now. */
+export const rememberMissedEnd = () =>
+  useGame.setState(({ game, ended }) => (game || ended ? {} : { isEndMissed: true }));
+
+export const closeResults = () =>
+  useGame.setState({ summary: null, ended: null, isEndMissed: false });
 
 /**
  * Every message is late by its way here, which makes the server's clock look behind. The largest

@@ -264,11 +264,17 @@ describe('the end of a game', () => {
     expect(within(await screen.findByRole('log')).queryAllByRole('listitem')).toEqual([]);
   });
 
-  it('missed during a break, it leads to the lobby', async () => {
+  it('missed during a break, it leads to the lobby, which says so', async () => {
     await openGame(game(1, 'u3', 'active'));
     receive('round:ended', ended());
-    receive('room:state', lobby);
-    expect(await screen.findByRole('button', { name: 'Leave' })).toBeVisible();
+    act(() => fakeSocket.break());
+    // The server tells how the room is before it acknowledges.
+    fakeSocket.answer = (event) => {
+      if (event === 'room:sync') fakeSocket.receive('room:state', lobby);
+      return { ok: true };
+    };
+    act(() => fakeSocket.accept());
+    expect(await screen.findByText('The game ended while you were offline.')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Continue' })).toBeNull();
   });
 });
