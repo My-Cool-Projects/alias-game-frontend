@@ -13,9 +13,10 @@ const SCREENS = [
 const PATHS = ['/', '/rules', '/nowhere', '/login', '/register', '/forgot', '/reset?token=x'];
 
 const CODE = 'K7P2QX9M';
-/** The player explains here. */
-const GAME_CODE = 'GAME2345';
-const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH', `/room/${GAME_CODE}`];
+/** Rooms with a running game by who explains: the player, their team, the other team. */
+const GAMES: Record<string, string> = { EXPLA234: 'u1', GUESS234: 'u3', WATCH234: 'u2' };
+const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH'];
+const GAME_PATHS = Object.keys(GAMES).map((code) => `/room/${code}`);
 
 const LONG_TITLE = 'Путешествия и приключения';
 const TITLES = { en: 'Travel and adventures', ru: LONG_TITLE, uk: 'Подорожі та пригоди' };
@@ -27,7 +28,7 @@ const ROOM = {
   targetScore: 30,
   status: 'lobby',
   hostId: 'u1',
-  rules: { skipLimit: 3, skipPenalty: 1 },
+  rules: { guessPoints: 1, skipLimit: 3, skipPenalty: 1 },
   version: 1,
   players: Array.from({ length: 12 }, (_, index) => ({
     userId: `u${index + 1}`,
@@ -48,7 +49,9 @@ const ANSWERS: Record<string, unknown> = {
   [`rooms/${CODE}`]: ROOM,
   // Seen from outside.
   'rooms/ABCDEFGH': { ...ROOM, code: 'ABCDEFGH', players: ROOM.players.slice(1) },
-  [`rooms/${GAME_CODE}`]: { ...ROOM, code: GAME_CODE, status: 'playing' },
+  ...Object.fromEntries(
+    Object.keys(GAMES).map((code) => [`rooms/${code}`, { ...ROOM, code, status: 'playing' }]),
+  ),
   themes: Array.from({ length: 12 }, (_, index) => ({
     id: index + 1,
     titles: TITLES,
@@ -56,11 +59,19 @@ const ANSWERS: Record<string, unknown> = {
   })),
 };
 
-const GAME_EVENTS = [
+const WORDS = [
+  'Маяк',
+  'Широкоформатная достопримечательность',
+  'Воздушный шар',
+  'Якорь',
+  'Гирлянда',
+];
+
+const gameEvents = (code: string) => [
   [
     'game:state',
     {
-      code: GAME_CODE,
+      code,
       version: 1,
       status: 'active',
       startedAt: new Date().toISOString(),
@@ -71,8 +82,8 @@ const GAME_EVENTS = [
       players: ROOM.players.map(({ userId }, index) => ({ userId, teamNo: (index % 2) + 1 })),
       round: {
         number: 12,
-        teamNo: 1,
-        explainerId: 'u1',
+        teamNo: GAMES[code] === 'u2' ? 2 : 1,
+        explainerId: GAMES[code],
         status: 'active',
         endsAt: new Date(Date.now() + 3_600_000).toISOString(),
         remainingMs: null,
@@ -84,25 +95,43 @@ const GAME_EVENTS = [
   // About the longest the dictionary may have.
   [
     'word:assigned',
-    { code: GAME_CODE, number: 12, wordNumber: 1, text: 'Широкоформатная достопримечательность' },
+    { code, number: 12, wordNumber: 1, text: 'Широкоформатная достопримечательность' },
   ],
+  ...WORDS.flatMap((text, index) => [
+    [
+      'chat:message',
+      { ...message(code, 2 * index + 1), kind: 'explanation', text: `${text}? `.repeat(4) },
+    ],
+    ['chat:message', { ...message(code, 2 * index + 2), kind: 'answer', text }],
+    ['word:guessed', { code, number: 12, text, guessedBy: 'u3' }],
+  ]),
 ];
 
+const message = (code: string, id: number) => ({
+  code,
+  id: `${id}`,
+  clientId: `${id}`,
+  userId: 'u3',
+});
+
 /** As much of Socket.IO's server as a client needs to connect. It answers nothing. */
-function serveSocket(socket: WebSocketRoute) {
+function serveSocket(socket: WebSocketRoute, code: string) {
   const open = { sid: 's', upgrades: [], pingInterval: 60_000, pingTimeout: 60_000 };
   socket.send(`0${JSON.stringify({ ...open, maxPayload: 100_000 })}`);
   socket.onMessage((message) => {
     if (!String(message).startsWith('40/v1/game')) return;
     socket.send('40/v1/game,{"sid":"n"}');
-    for (const event of GAME_EVENTS) socket.send(`42/v1/game,${JSON.stringify(event)}`);
+    if (!GAMES[code]) return;
+    for (const event of gameEvents(code)) socket.send(`42/v1/game,${JSON.stringify(event)}`);
   });
 }
 
 /** Signs a player in without a backend. */
 async function signIn(page: Page) {
   await page.addInitScript(() => localStorage.setItem('alias.signedIn', '1'));
-  await page.routeWebSocket(/socket\.io/, serveSocket);
+  await page.routeWebSocket(/socket\.io/, (socket) =>
+    serveSocket(socket, new URL(page.url()).pathname.replace('/room/', '')),
+  );
   await page.route('**/api/v1/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/v1/', '');
     return route.fulfill({ json: ANSWERS[path] });
@@ -120,7 +149,10 @@ async function expectFit(page: Page, paths: string[]) {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       // An answer the app cannot read gives a page that fits too, but the wrong one.
       await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
-      if (path.endsWith(GAME_CODE)) await expect(page.getByRole('timer')).toBeVisible();
+      if (GAMES[path.replace('/room/', '')]) {
+        await expect(page.getByRole('timer')).toBeVisible();
+        await expect(page.getByText('+1')).toHaveCount(WORDS.length);
+      }
       await page.waitForLoadState('networkidle');
       await page.evaluate(() => document.fonts.ready);
 
@@ -164,6 +196,11 @@ for (const { name, width, height } of SCREENS) {
     test("fits a player's pages", async ({ page }) => {
       await signIn(page);
       await expectFit(page, PLAYER_PATHS);
+    });
+
+    test('fits a running game', async ({ page }) => {
+      await signIn(page);
+      await expectFit(page, GAME_PATHS);
     });
   });
 }
