@@ -8,7 +8,7 @@ import { useChat } from './chat-store.ts';
 const NEAR_END = 60;
 
 /** The chat painted on the wall. It follows new messages unless the player scrolled up. */
-export function ChatLog({ code }: { code: string }) {
+export function ChatLog({ code, height = 'max-h-88' }: { code: string; height?: string }) {
   const { t } = useTranslation();
   const { messages, names } = useChat();
   const shown = useChat((state) => state.code) === code ? messages : [];
@@ -26,7 +26,7 @@ export function ChatLog({ code }: { code: string }) {
         onScroll={({ currentTarget: { scrollHeight, scrollTop, clientHeight } }) => {
           isAtEnd.current = scrollHeight - scrollTop - clientHeight < NEAR_END;
         }}
-        className="flex max-h-88 flex-col gap-1.5 overflow-x-hidden overflow-y-auto py-1.5"
+        className={`flex flex-col gap-1.5 overflow-x-hidden overflow-y-auto py-1.5 ${height}`}
       >
         {shown.map(({ id, userId, kind, text }) => (
           <WallMessage

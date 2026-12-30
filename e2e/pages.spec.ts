@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 
 const SCREENS = [
   { name: 'small phone', width: 360, height: 640 },
@@ -13,7 +13,9 @@ const SCREENS = [
 const PATHS = ['/', '/rules', '/nowhere', '/login', '/register', '/forgot', '/reset?token=x'];
 
 const CODE = 'K7P2QX9M';
-const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH'];
+/** The player explains here. */
+const GAME_CODE = 'GAME2345';
+const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH', `/room/${GAME_CODE}`];
 
 const LONG_TITLE = 'Путешествия и приключения';
 const TITLES = { en: 'Travel and adventures', ru: LONG_TITLE, uk: 'Подорожі та пригоди' };
@@ -45,6 +47,7 @@ const ANSWERS: Record<string, unknown> = {
   [`rooms/${CODE}`]: ROOM,
   // Seen from outside.
   'rooms/ABCDEFGH': { ...ROOM, code: 'ABCDEFGH', players: ROOM.players.slice(1) },
+  [`rooms/${GAME_CODE}`]: { ...ROOM, code: GAME_CODE, status: 'playing' },
   themes: Array.from({ length: 12 }, (_, index) => ({
     id: index + 1,
     titles: TITLES,
@@ -52,11 +55,48 @@ const ANSWERS: Record<string, unknown> = {
   })),
 };
 
+const GAME_EVENTS = [
+  [
+    'game:state',
+    {
+      code: GAME_CODE,
+      version: 1,
+      status: 'active',
+      startedAt: new Date().toISOString(),
+      teams: [
+        { teamNo: 1, score: 100 },
+        { teamNo: 2, score: 100 },
+      ],
+      players: ROOM.players.map(({ userId }, index) => ({ userId, teamNo: (index % 2) + 1 })),
+      round: {
+        number: 12,
+        teamNo: 1,
+        explainerId: 'u1',
+        status: 'active',
+        endsAt: new Date(Date.now() + 3_600_000).toISOString(),
+        remainingMs: null,
+        skipsUsed: 0,
+      },
+      serverTime: new Date().toISOString(),
+    },
+  ],
+];
+
+/** As much of Socket.IO's server as a client needs to connect. It answers nothing. */
+function serveSocket(socket: WebSocketRoute) {
+  const open = { sid: 's', upgrades: [], pingInterval: 60_000, pingTimeout: 60_000 };
+  socket.send(`0${JSON.stringify({ ...open, maxPayload: 100_000 })}`);
+  socket.onMessage((message) => {
+    if (!String(message).startsWith('40/v1/game')) return;
+    socket.send('40/v1/game,{"sid":"n"}');
+    for (const event of GAME_EVENTS) socket.send(`42/v1/game,${JSON.stringify(event)}`);
+  });
+}
+
 /** Signs a player in without a backend. */
 async function signIn(page: Page) {
   await page.addInitScript(() => localStorage.setItem('alias.signedIn', '1'));
-  // A socket that nobody answers: the layout does not need one.
-  await page.routeWebSocket(/socket\.io/, () => {});
+  await page.routeWebSocket(/socket\.io/, serveSocket);
   await page.route('**/api/v1/**', (route) => {
     const path = new URL(route.request().url()).pathname.replace('/api/v1/', '');
     return route.fulfill({ json: ANSWERS[path] });
@@ -74,6 +114,7 @@ async function expectFit(page: Page, paths: string[]) {
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       // An answer the app cannot read gives a page that fits too, but the wrong one.
       await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
+      if (path.endsWith(GAME_CODE)) await expect(page.getByRole('timer')).toBeVisible();
       await page.waitForLoadState('networkidle');
       await page.evaluate(() => document.fonts.ready);
 
