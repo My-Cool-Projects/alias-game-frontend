@@ -2,13 +2,14 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { PageFrame } from '../../app/PageFrame.tsx';
-import { PaintedText } from '../../shared/ui/PaintedText.tsx';
 import { ChatForm, type ChatRole } from '../chat/ChatForm.tsx';
+import { useChat } from '../chat/chat-store.ts';
 import { ChatLog } from '../chat/ChatLog.tsx';
 import type { Room } from '../lobby/rooms-api.ts';
 import { useGame } from './game-store.ts';
+import { ExplainerAway } from './ExplainerAway.tsx';
+import { GamePause, PauseHeader } from './GamePause.tsx';
 import { GuessedWords } from './GuessedWords.tsx';
-import { LeaveGame } from './LeaveGame.tsx';
 import { RoundReady } from './RoundReady.tsx';
 import { RoundSummary, SummaryHeader } from './RoundSummary.tsx';
 import { RoundTimer } from './RoundTimer.tsx';
@@ -19,6 +20,8 @@ import { WordToExplain } from './WordToExplain.tsx';
 export function Game({ room, myId }: { room: Room; myId: string }) {
   const { t } = useTranslation();
   const { game, word, guessed, summary } = useGame();
+  // Also of those who left the room.
+  const names = useChat((state) => state.names);
   const titleId = useId();
   // Only the socket tells about the game: after a reload it comes a moment later than the room.
   if (game?.code !== room.code) {
@@ -39,6 +42,7 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
   );
   const explainer =
     room.players.find(({ userId }) => userId === round?.explainerId)?.nickname ??
+    (round && names[round.explainerId]) ??
     t('chat.unknownAuthor');
   const isExplaining = isMine && !isPaused && round.status === 'active';
 
@@ -57,36 +61,46 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
       : t('game.nextTurn', { number: round.teamNo, nickname: explainer });
   };
 
-  const header = (
-    <>
-      <TeamScores game={game} myId={myId} explainer={explainer} />
-      {summary ? (
-        <SummaryHeader summary={summary} />
-      ) : (
-        <header className="flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h1 id={titleId} className="text-[1.2rem] leading-tight font-extrabold">
-              {guessedNow.length > 0 ? t('game.guessed') : roundTitle}
-            </h1>
-            {guessedNow.length > 0 ? (
-              <GuessedWords words={guessedNow} labelledBy={titleId} />
-            ) : (
-              <>
-                {round?.status === 'active' && !isMine && (
-                  <p className="wrap-anywhere">{t('game.explains', { nickname: explainer })}</p>
-                )}
-                <p>{t('game.target', { score: room.targetScore })}</p>
-              </>
-            )}
-          </div>
-          {round && <RoundTimer round={round} roundMs={room.roundSeconds * 1000} />}
-        </header>
-      )}
-    </>
-  );
+  const header =
+    isPaused && !summary ? (
+      <PauseHeader game={game} room={room} />
+    ) : (
+      <>
+        <TeamScores game={game} myId={myId} explainer={explainer} />
+        {summary ? (
+          <SummaryHeader summary={summary} />
+        ) : (
+          <header className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <h1 id={titleId} className="text-[1.2rem] leading-tight font-extrabold">
+                {guessedNow.length > 0 ? t('game.guessed') : roundTitle}
+              </h1>
+              {guessedNow.length > 0 ? (
+                <GuessedWords words={guessedNow} labelledBy={titleId} />
+              ) : (
+                <>
+                  {round?.status === 'active' && !isMine && (
+                    <p className="wrap-anywhere">{t('game.explains', { nickname: explainer })}</p>
+                  )}
+                  <p>{t('game.target', { score: room.targetScore })}</p>
+                </>
+              )}
+            </div>
+            {round && <RoundTimer round={round} roundMs={room.roundSeconds * 1000} />}
+          </header>
+        )}
+      </>
+    );
 
   return (
     <PageFrame header={header}>
+      {/* Always there, to be announced. */}
+      <div aria-live="polite" className="relative z-2 empty:hidden">
+        {isPaused && <span className="sr-only">{t('game.pause')}</span>}
+        {!isPaused && !isMine && round?.explainerAwayUntil != null && (
+          <ExplainerAway nickname={explainer} until={round.explainerAwayUntil} />
+        )}
+      </div>
       {summary ? (
         <RoundSummary
           summary={summary}
@@ -96,13 +110,7 @@ export function Game({ room, myId }: { room: Room; myId: string }) {
         />
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center gap-5 text-center">
-          {isPaused && (
-            <>
-              <PaintedText as="p">{t('game.pause')}</PaintedText>
-              <p>{t('game.pauseText')}</p>
-              <LeaveGame code={room.code} />
-            </>
-          )}
+          {isPaused && <GamePause game={game} room={room} />}
           {!isPaused && round?.status === 'ready' && (
             <RoundReady
               key={round.number}

@@ -19,6 +19,8 @@ const roundBody = z.object({
   endsAt: moment.nullable(),
   /** Only of a paused round. */
   remainingMs: z.number().nullable(),
+  /** The explainer is offline: the round ends then unless they come back. */
+  explainerAwayUntil: moment.nullable(),
   skipsUsed: z.number(),
   /** Of this round so far, oldest first. A server from before the field does not tell them. */
   guessedWords: z.array(z.object({ text: z.string(), guessedBy: z.string() })).default([]),
@@ -31,9 +33,18 @@ export const gameBody = z.object({
   /** Of this game: the next one in the room starts over. */
   version: z.number(),
   status: z.enum(['active', 'paused', 'finished', 'aborted']),
+  /** Only of a paused game: it ends without a winner then. */
+  pausedUntil: moment.nullable(),
   startedAt: moment,
   teams: z.array(teamBody),
-  players: z.array(z.object({ userId: z.string(), teamNo: z.literal(TEAMS) })),
+  players: z.array(
+    z.object({
+      userId: z.string(),
+      teamNo: z.literal(TEAMS),
+      /** Left the room; may come back while the game runs. */
+      left: z.boolean(),
+    }),
+  ),
   round: roundBody.nullable(),
   serverTime: moment,
 });

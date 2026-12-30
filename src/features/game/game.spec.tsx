@@ -182,11 +182,77 @@ describe('the timer', () => {
     await openGame(game(1, { status: 'active', msLeft: -500 }));
     expect(screen.getByRole('timer')).toHaveTextContent('0:00');
   });
+});
 
-  it('stands still in a pause', async () => {
-    await openGame(game(1, { status: 'paused', msLeft: 30_000 }));
-    expect(screen.getByRole('timer')).toHaveTextContent('0:30');
-    expect(screen.getByText(/The game goes on when each team/)).toBeVisible();
+describe('the pause', () => {
+  const paused = (version: number, left: string[] = []) => {
+    const state = game(
+      version,
+      { status: 'paused', msLeft: 30_000 },
+      { pausedUntil: iso(serverNow() + 168_000) },
+    );
+    const players = state.players.map((player) => ({
+      ...player,
+      left: left.includes(player.userId),
+    }));
+    return { ...state, players };
+  };
+
+  it('tells whom the game waits for and how long', async () => {
+    receive('room:state', room);
+    await openGame(game(1, { status: 'active' }));
+    receive('room:presence', { userId: 'u4', online: false });
+    receive('game:state', paused(2));
+
+    expect(await screen.findByRole('heading', { name: 'Round 1 is paused' })).toBeVisible();
+    expect(screen.getByText('0:30 of the round left')).toBeVisible();
+    expect(screen.getByRole('timer')).toHaveTextContent(/^2:4[78]$/);
+    expect(
+      screen.getByRole('heading', { name: 'Team 2 has fewer than 2 players online' }),
+    ).toBeVisible();
+    expect(screen.getByText('Waiting for: Kit.')).toBeVisible();
+    expect(scores()).toEqual(['16Team 1Everyone is online', '21Team 21 of 2 online']);
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Leave the game' })).toBeVisible();
+
+    receive('room:presence', { userId: 'u4', online: true });
+    receive('game:state', game(3, { status: 'active', msLeft: 30_000 }));
+    expect(await screen.findByText('A hint to your team')).toBeInTheDocument();
+    expect(screen.queryByText('Waiting for: Kit.')).toBeNull();
+  });
+
+  it('names a player who left the room, and both teams when both are short', async () => {
+    receive('room:state', room);
+    await openGame(game(1));
+    const players = room.players.filter(({ userId }) => userId !== 'u3');
+    receive('room:state', { ...room, version: 6, players });
+    receive('room:presence', { userId: 'u2', online: false });
+    receive('game:state', paused(2, ['u3']));
+    expect(await screen.findByText('Waiting for: Vetal, Oksana.')).toBeVisible();
+    expect(
+      screen.getByRole('heading', { name: 'Both teams have fewer than 2 players online' }),
+    ).toBeVisible();
+  });
+});
+
+describe('an explainer who is offline', () => {
+  const away = (version: number, explainerId: string) => {
+    const state = game(version, { explainerId, status: 'active' });
+    return { ...state, round: { ...state.round, explainerAwayUntil: iso(serverNow() + 15_000) } };
+  };
+
+  it('is told of with the time to come back', async () => {
+    receive('room:state', room);
+    await openGame(game(1, { explainerId: 'u3', status: 'active' }));
+    receive('game:state', away(2, 'u3'));
+    expect(await screen.findByText(/^Vetal is offline/)).toHaveTextContent(/come back in 0:1[45]$/);
+    receive('game:state', game(3, { explainerId: 'u3', status: 'active' }));
+    await waitFor(() => expect(screen.queryByText(/^Vetal is offline/)).toBeNull());
+  });
+
+  it('is not told of to themselves', async () => {
+    await openGame(away(1, 'u1'));
+    expect(screen.queryByText(/is offline/)).toBeNull();
   });
 });
 
