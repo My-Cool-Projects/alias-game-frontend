@@ -24,6 +24,7 @@ const ROOM = {
   roundSeconds: 60,
   targetScore: 30,
   hostId: 'u1',
+  version: 1,
   players: Array.from({ length: 12 }, (_, index) => ({
     userId: `u${index + 1}`,
     nickname: `Player_with_name_${10 + index}`,
@@ -67,6 +68,8 @@ async function expectFit(page: Page, paths: string[]) {
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('lang', language);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      // An answer the app cannot read gives a page that fits too, but the wrong one.
+      await expect(page.locator('main').getByRole('alert')).toHaveCount(0);
       await page.waitForLoadState('networkidle');
       await page.evaluate(() => document.fonts.ready);
 
