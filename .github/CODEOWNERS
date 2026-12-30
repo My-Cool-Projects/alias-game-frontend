@@ -1,3 +1,5 @@
 * @My-Cool-Projects/frontend @My-Cool-Projects/owners
 
 /.github/ @My-Cool-Projects/devops @My-Cool-Projects/owners
+/Dockerfile @My-Cool-Projects/devops @My-Cool-Projects/owners
+/docker/ @My-Cool-Projects/devops @My-Cool-Projects/owners

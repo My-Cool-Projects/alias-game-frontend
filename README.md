@@ -22,6 +22,8 @@ http://localhost:8025.
 To change the address of the backend or the ports, copy `.env.example` to
 `.env`.
 
+How to put a version on a server: [docker/README.md](docker/README.md).
+
 ## Checks
 
 ```bash

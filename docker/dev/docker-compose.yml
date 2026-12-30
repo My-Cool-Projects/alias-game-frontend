@@ -1,0 +1,11 @@
+# Puts the newest build of the dev branch on the server, and ends.
+#   docker compose -f docker/dev/docker-compose.yml run --rm web
+name: alias-web-dev
+
+services:
+  web:
+    extends:
+      file: ../prod/docker-compose.yml
+      service: web
+    # The tag "dev" moves on with every build.
+    pull_policy: always
