@@ -1,17 +1,13 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
 import { PATHS, roomPath } from '../../app/paths.ts';
-import { FormError } from '../../shared/forms/FormError.tsx';
-import { useProfile } from '../../shared/session/use-profile.ts';
 import { useConnection } from '../../shared/socket/connection.ts';
 import { buttonStyles } from '../../shared/ui/button-styles.ts';
 import { ButtonLink } from '../../shared/ui/ButtonLink.tsx';
 import { Panel } from '../../shared/ui/Panel.tsx';
-import { TextLink } from '../../shared/ui/TextLink.tsx';
 import { WallScreen } from '../../shared/ui/WallScreen.tsx';
 import { useDocumentTitle } from '../../shared/use-document-title.ts';
-import { logout } from '../auth/auth-api.ts';
 import { JoinRoomForm } from '../lobby/JoinRoomForm.tsx';
 import { myRoomQuery } from '../lobby/room-queries.ts';
 import { languageName, useThemeTitle } from '../lobby/use-room-text.ts';
@@ -60,33 +56,6 @@ export function HomePage() {
           </ButtonLink>
         )}
       </Panel>
-      <Account />
     </WallScreen>
-  );
-}
-
-/** Who is signed in, until the profile page exists. */
-function Account() {
-  const { t } = useTranslation();
-  const profile = useProfile();
-  const signOut = useMutation({ mutationFn: logout });
-  return (
-    <div className="flex flex-wrap items-center gap-x-5 px-6">
-      <p className="relative z-2 font-bold wrap-anywhere">
-        {profile.data?.nickname ?? t('home.account')}
-      </p>
-      <TextLink to={PATHS.rules}>{t('landing.rules')}</TextLink>
-      <button
-        type="button"
-        aria-disabled={signOut.isPending}
-        onClick={() => {
-          if (!signOut.isPending) signOut.mutate();
-        }}
-        className="relative z-2 py-2.5 font-bold text-sun underline aria-disabled:opacity-60"
-      >
-        {t('home.logout')}
-      </button>
-      <FormError error={signOut.error ?? profile.error} />
-    </div>
   );
 }

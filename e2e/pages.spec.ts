@@ -15,7 +15,7 @@ const PATHS = ['/', '/rules', '/nowhere', '/login', '/register', '/forgot', '/re
 const CODE = 'K7P2QX9M';
 /** Rooms with a running game by who explains: the player, their team, the other team. */
 const GAMES: Record<string, string> = { EXPLA234: 'u1', GUESS234: 'u3', WATCH234: 'u2' };
-const PLAYER_PATHS = ['/', '/create', `/room/${CODE}`, '/room/ABCDEFGH'];
+const PLAYER_PATHS = ['/', '/create', '/profile', `/room/${CODE}`, '/room/ABCDEFGH'];
 /** Rooms after a round, after the game and in a pause. */
 const RESULTS = ['SUMMA234', 'ENDED234', 'PAUSE234'];
 const GAME_PATHS = [...Object.keys(GAMES), ...RESULTS].map((code) => `/room/${code}`);
@@ -46,6 +46,15 @@ const PROFILE = {
 };
 const ANSWERS: Record<string, unknown> = {
   'auth/refresh': { accessToken: 'token' },
+  'me/stats': {
+    games: 12_345,
+    wins: 6000,
+    draws: 1,
+    losses: 6344,
+    wordsGuessed: 123_456,
+    wordsExplained: 98_765,
+    wordsSkipped: 12_345,
+  },
   'me/room': ROOM,
   [`rooms/${CODE}`]: ROOM,
   // Seen from outside.
@@ -225,6 +234,7 @@ async function expectFit(page: Page, paths: string[], language: string) {
         path.endsWith('PAUSE234') ? 2 : 1,
       );
     }
+    if (path === '/profile') await expect(page.locator('main dd')).toHaveCount(6);
     if (GAMES[path.replace('/room/', '')]) {
       await expect(page.getByRole('timer')).toBeVisible();
       await expect(page.getByText('+1')).toHaveCount(WORDS.length);

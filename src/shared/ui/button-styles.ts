@@ -9,6 +9,8 @@ const VARIANTS = {
 };
 
 const SIZES = {
+  /** Three in a row fit a phone. */
+  sm: 'min-h-12 px-3.5 py-1.5 md:px-4.5',
   md: 'min-h-12 px-5.5 py-1.5',
   lg: 'min-h-14.5 px-8 py-1.5 text-[1.2rem]',
 };

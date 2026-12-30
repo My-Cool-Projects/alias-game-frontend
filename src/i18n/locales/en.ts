@@ -1,4 +1,7 @@
-/** The source of the keys: the other languages must have the same ones, or the types fail. */
+/**
+ * The source of the keys: the other languages must have the same ones, or the types fail. English
+ * uses only two of the plural forms (_one, _other), the other languages need all four.
+ */
 export const en = {
   brand: 'Alias',
   brandHome: 'Alias, home page',
@@ -6,6 +9,12 @@ export const en = {
   login: 'Log in',
   createAccount: 'Create account',
   toHome: 'Home page',
+  nav: {
+    label: 'Pages',
+    play: 'Play',
+    rules: 'Rules',
+    profile: 'Profile',
+  },
   landing: {
     title: 'Alias Online: a word game for two teams',
     headline: 'Don’t say it',
@@ -119,8 +128,6 @@ export const en = {
     back: 'Back to the room',
     break: 'Break time',
     createLater: 'You can create a room after the maintenance.',
-    account: 'Your account',
-    logout: 'Log out',
   },
   lobby: {
     create: {
@@ -206,7 +213,6 @@ export const en = {
     explained: '{{nickname}} explained',
     explainerAway: '{{nickname}} is offline. The round ends unless they come back in',
     explainerGone: '{{nickname}} was gone, so the round ended early',
-    // English uses only two of these forms; the other languages need all.
     points_one: '{{points}} point',
     points_few: '{{points}} points',
     points_many: '{{points}} points',
@@ -320,6 +326,35 @@ export const en = {
     },
   },
   /** By the code of the API: see src/shared/forms/use-error-text.ts. */
+  profile: {
+    title: 'Profile: Alias Online',
+    stats: 'Statistics',
+    loading: 'Loading…',
+    games_one: '{{count}} game',
+    games_few: '{{count}} games',
+    games_many: '{{count}} games',
+    games_other: '{{count}} games',
+    wins_one: 'win',
+    wins_few: 'wins',
+    wins_many: 'wins',
+    wins_other: 'wins',
+    draws_one: 'draw',
+    draws_few: 'draws',
+    draws_many: 'draws',
+    draws_other: 'draws',
+    losses_one: 'loss',
+    losses_few: 'losses',
+    losses_many: 'losses',
+    losses_other: 'losses',
+    noGames: 'No games yet',
+    noGamesText: 'Your wins and words will be counted here after the first finished game.',
+    words: 'Words',
+    wordsGuessed: 'guessed',
+    wordsExplained: 'explained',
+    wordsSkipped: 'skipped',
+    data: 'Account',
+    logout: 'Log out',
+  },
   errors: {
     INVALID_VALUE: 'Check this field',
     MUST_NOT_BE_EMPTY: 'Fill in this field',

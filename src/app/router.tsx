@@ -65,6 +65,13 @@ export const routes: RouteObject[] = [
         }),
       },
       {
+        path: PATHS.profile,
+        loader: playerLoader,
+        lazy: async () => ({
+          Component: (await import('../features/profile/ProfilePage.tsx')).ProfilePage,
+        }),
+      },
+      {
         path: PATHS.login,
         loader: guestLoader,
         lazy: async () => ({
