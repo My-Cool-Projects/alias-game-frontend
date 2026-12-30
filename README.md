@@ -11,8 +11,14 @@ Node.js 24 (see `.nvmrc`).
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173, the origin the backend allows by default
+npm run dev        # http://localhost:5173, where the links in the backend's emails lead
 ```
+
+The dev and preview servers pass `/api` on to the backend at
+`http://localhost:3000`; set `BACKEND_URL` in `.env.local` (see
+`.env.example`) to change it. In production a proxy must do the same, as the
+app calls its own origin. The emails of a local backend are in Mailpit,
+http://localhost:8025.
 
 ## Checks
 
@@ -38,6 +44,13 @@ src/
 
 The colours, fonts and breakpoints are theme variables in `src/index.css`.
 Sizes are in `rem`, and the root font size grows with the screen up to 8K.
+
+## Session
+
+`src/shared/session/session.ts` keeps the access token in memory; the refresh
+token is an HttpOnly cookie. Send a player's requests with `sendAsPlayer()`: it
+renews the token when it has expired. Never call `/auth/refresh` elsewhere: the
+backend takes two refreshes with one cookie for a theft and ends the session.
 
 ## Add an interface language
 
