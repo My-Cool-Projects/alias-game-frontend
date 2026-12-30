@@ -206,6 +206,42 @@ describe('a right answer', () => {
     expect(words()).toEqual(['Ticket']);
   });
 
+  const withWords = (version: number, ...texts: string[]) => {
+    const state = game(version, 'u1', 'active');
+    const guessedWords = texts.map((text) => ({ text, guessedBy: 'u3' }));
+    return { ...state, round: { ...state.round, guessedWords } };
+  };
+
+  it('is back after a reload, with its mark', async () => {
+    const messages = [
+      message('1', 'u3', 'mast'),
+      message('2', 'u4', 'anchor'),
+      message('3', 'u3', ' «ANCHOR!»'),
+      message('4', 'u3', 'light-house'),
+      message('5', 'u3', 'lighthouse'),
+    ];
+    receive('chat:history', { code: CODE, messages });
+    await openGame(withWords(3, 'Anchor', 'Lighthouse'));
+    expect(words()).toEqual(['Lighthouse', 'Anchor']);
+    expect(lines().filter((line) => line?.endsWith('+1'))).toEqual([
+      'Vetal:  «ANCHOR!» +1',
+      'Vetal: lighthouse +1',
+    ]);
+  });
+
+  it('is told twice but shown once, and those missed in a break come in their order', async () => {
+    await openGame(withWords(1));
+    receive('chat:message', message('1', 'u3', 'ticket'));
+    guess('Ticket', 'u3');
+    receive('game:state', withWords(3, 'Anchor', 'Ticket'));
+    guess('Ticket', 'u3');
+    expect(words()).toEqual(['Ticket', 'Anchor']);
+    // Written once more, it is a wrong answer.
+    receive('chat:message', message('2', 'u3', 'ticket'));
+    receive('game:state', withWords(4, 'Anchor', 'Ticket'));
+    expect(lines()).toEqual(['Vetal: ticket +1', 'Vetal: ticket']);
+  });
+
   it('is forgotten in a new game', async () => {
     await openGame(game(1, 'u1', 'active'));
     guess('Anchor', 'u3');

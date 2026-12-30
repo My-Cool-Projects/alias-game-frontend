@@ -3,6 +3,7 @@ import { markGuessed } from '../chat/chat-store.ts';
 import { gameBody, roundStartedBody, wordBody, wordGuessedBody } from './game-api.ts';
 import {
   forgetServerTime,
+  guessedIn,
   rememberGame,
   rememberGuessed,
   rememberServerTime,
@@ -16,6 +17,7 @@ export function followGame(): () => void {
     onServerEvent('game:state', gameBody, (game) => {
       rememberServerTime(game.serverTime);
       rememberGame(game);
+      guessedIn(game).forEach(markGuessed);
     }),
     onServerEvent('round:started', roundStartedBody, ({ serverTime }) =>
       rememberServerTime(serverTime),
@@ -23,7 +25,7 @@ export function followGame(): () => void {
     onServerEvent('word:assigned', wordBody, rememberWord),
     onServerEvent('word:guessed', wordGuessedBody, (word) => {
       rememberGuessed(word);
-      markGuessed(word.guessedBy);
+      markGuessed(word);
     }),
   ];
   return () => stops.forEach((stop) => stop());
