@@ -1,6 +1,7 @@
 import { defineConfig } from '@playwright/test';
+import { loadEnv } from 'vite';
 
-const PORT = 4173;
+const PORT = Number(loadEnv('test', process.cwd(), 'E2E_')['E2E_PORT'] || 4173);
 
 export default defineConfig({
   testDir: 'e2e',

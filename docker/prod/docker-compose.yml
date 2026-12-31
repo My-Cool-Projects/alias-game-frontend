@@ -1,0 +1,13 @@
+# Puts a version of the app on the server, and ends. The backend has its own compose files.
+#   docker compose -f docker/prod/docker-compose.yml run --rm web
+# Variables: .env.example here, copied to .env beside it.
+name: alias-web-prod
+
+services:
+  web:
+    image: ${WEB_IMAGE:?set WEB_IMAGE}:${WEB_TAG:?set WEB_TAG}
+    network_mode: none
+    volumes:
+      - type: bind
+        source: ${WEB_ROOT:?set WEB_ROOT}
+        target: /web

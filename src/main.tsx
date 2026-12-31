@@ -1,3 +1,6 @@
+// First: it must run before any schema is made.
+import './shared/zod-setup.ts';
+
 import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';

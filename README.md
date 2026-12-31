@@ -5,20 +5,64 @@ Real-time browser word-guessing game Alias for two teams.
 Created from the official Vite template that the React documentation recommends
 (`npm create vite@latest -- --template react-ts`).
 
-## Run
+## Environments
 
-Node.js 24 (see `.nvmrc`).
+| Environment | What runs                                                               | Variables                                                                 |
+| ----------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| local       | the dev server of Vite on your computer                                 | [.env.example](.env.example) → `.env`, only to change a default           |
+| dev         | the built `dev` branch as files that the Nginx of the dev server serves | [docker/dev/.env.example](docker/dev/.env.example) → `docker/dev/.env`    |
+| prod        | a released version as files that the Nginx of the server serves         | [docker/prod/.env.example](docker/prod/.env.example) → `docker/prod/.env` |
+
+Every variable is explained in its template. Never commit a `.env`. None of
+them gets into the built app, so one image works in every environment.
+
+## Requirements
+
+Local:
+
+- Node.js 24.15 or newer (`.nvmrc` names the version in use) and npm 11.6 or newer.
+- The backend, running on http://localhost:3000: see the README of the backend
+  repository, `alias-game-backend`.
+- Free port 5173, and 4173 for the end-to-end tests.
+- Google Chrome, for the end-to-end tests only.
+
+A server, dev or prod:
+
+- Docker with Compose. Node.js is not needed.
+- The backend, already running.
+- Nginx with HTTPS, which serves the folder `WEB_ROOT` and passes the requests
+  on: see [docker/README.md](docker/README.md#what-the-app-needs-from-nginx).
+- A registry with the image of the app. Prod can also use an image built on the
+  server; dev always asks the registry for the newest one.
+
+## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:5173, where the links in the backend's emails lead
 ```
 
-The dev and preview servers pass `/api` and `/socket.io` on to the backend at
-`http://localhost:3000`; set `BACKEND_URL` in `.env.local` (see
-`.env.example`) to change it. In production a proxy must do the same, as the
-app calls its own origin. The emails of a local backend are in Mailpit,
+The dev and preview servers pass `/api` and `/socket.io` on to the backend, as
+Nginx does on a server: the app calls its own origin only. The emails of a local
+backend, with the links to activate an account, are in Mailpit,
 http://localhost:8025.
+
+To see the built app, run `npm run build && npm run preview`: it opens on
+http://localhost:4173. The game socket works there only when `CORS_ORIGINS` of
+the backend has that address.
+
+## Run on a server
+
+Dev and prod are published in the same way, each with its own folder in
+`docker/`:
+
+```bash
+cp docker/prod/.env.example docker/prod/.env   # once; set the values
+docker compose -f docker/prod/docker-compose.yml run --rm web
+```
+
+The container copies the files into `WEB_ROOT` and ends. Building the image and
+going back to an earlier version: [docker/README.md](docker/README.md).
 
 ## Checks
 
@@ -30,6 +74,8 @@ npm test           # unit and component tests
 npm run test:e2e   # builds the app and opens it in the installed Google Chrome
 npm run build
 ```
+
+What a change needs before a Pull Request is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Structure
 
@@ -76,3 +122,23 @@ browser.
 
 `src/assets/fonts/alias-wall.woff2` is Drybrush by GGBotNet (CC0) with added
 Russian and Ukrainian letters and the underscore. It has capital letters only.
+
+## Common problems
+
+- **"No connection to the server"** on every page: the backend is not running, or
+  it is not at `BACKEND_URL` (http://localhost:3000 by default).
+- **`Port 5173 is already in use`**: another dev server is running. Stop it, or set
+  `WEB_PORT` and put the new address into `FRONTEND_URL` and `CORS_ORIGINS` of the
+  backend.
+- **The pages work, but a room does not connect**: the backend refuses the socket
+  of an address that is not in its `CORS_ORIGINS`.
+- **A phone in the local network is signed out after a reload**: the session cookie
+  is `Secure`, and a browser keeps it only over HTTPS or on `localhost`. With
+  `WEB_HOST=0.0.0.0` a phone is good for looking at the pages; to play on it, use
+  a server with HTTPS.
+- **The end-to-end tests do not find a browser**: they use the installed Google
+  Chrome.
+- **Unit tests time out**: some wait one second for the screen, which is too short
+  on a busy computer. Run them again with nothing heavy beside them.
+- **The browser console shows `504 (Outdated Optimize Dep)`** after an update of the packages or a
+  second dev server in the same folder: restart `npm run dev` and reload the page.
