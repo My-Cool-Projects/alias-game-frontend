@@ -21,6 +21,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:game": "playwright test --config playwright.game.config.ts",
+    "test:game:watch": "npm run test:game -- --headed",
     "prepare": "husky"
   },
   "lint-staged": {

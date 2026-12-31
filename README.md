@@ -72,10 +72,30 @@ npm run lint
 npm run format:check
 npm test           # unit and component tests
 npm run test:e2e   # builds the app and opens it in the installed Google Chrome
+npm run test:game  # a full game of four players against the real backend, about 3 minutes
 npm run build
 ```
 
 What a change needs before a Pull Request is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+### The full game
+
+`npm run test:game` plays a whole game in four browsers, two of them of the size
+of a phone: from the registration to the statistics, with a crash of the server in
+the middle of a round. It needs Docker, Google Chrome and the backend repository
+next to this one (or at `E2E_BACKEND_DIR`), with the state you want to test.
+
+```bash
+npm run test:game:watch   # the same game, slower, in a window
+```
+
+opens one window with the four screens, live, and the steps of the test. Closing
+it does not stop the test.
+
+The test builds the backend and starts it with databases of its own, on ports 4100
+and 4125, and removes them at the end. The containers and the data of your local
+backend are not touched. An interrupted run is cleaned up by the next one. The
+image `alias-api:e2e` stays, so that the next run starts faster.
 
 ## Structure
 
@@ -138,7 +158,8 @@ Russian and Ukrainian letters and the underscore. It has capital letters only.
   a server with HTTPS.
 - **The end-to-end tests do not find a browser**: they use the installed Google
   Chrome.
-- **Unit tests time out**: some wait one second for the screen, which is too short
-  on a busy computer. Run them again with nothing heavy beside them.
+- **`npm run test:game` does not start**: the message of Docker is in the output.
+  Check that Docker runs, that `E2E_BACKEND_DIR` is right and that ports 4100, 4125
+  and 4173 are free.
 - **The browser console shows `504 (Outdated Optimize Dep)`** after an update of the packages or a
   second dev server in the same folder: restart `npm run dev` and reload the page.

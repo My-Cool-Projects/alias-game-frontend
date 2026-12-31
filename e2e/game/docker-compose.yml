@@ -1,0 +1,6 @@
+# Over docker/dev/docker-compose.yml of the backend: the image is built from its folder by the test.
+services:
+  api1:
+    pull_policy: never
+  migrate:
+    pull_policy: never
