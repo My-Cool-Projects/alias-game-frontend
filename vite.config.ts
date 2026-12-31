@@ -22,6 +22,8 @@ export default defineConfig(({ mode }) => {
       environment: 'jsdom',
       include: ['src/**/*.spec.{ts,tsx}'],
       setupFiles: ['src/test/setup.ts'],
+      // Over the waits of a test: see asyncUtilTimeout in the setup.
+      testTimeout: 20_000,
     },
   };
 });

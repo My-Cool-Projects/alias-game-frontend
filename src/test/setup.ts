@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll, beforeEach, vi } from 'vitest';
 
 import { i18n } from '../i18n/index.ts';
@@ -8,6 +8,9 @@ import { DEFAULT_LANGUAGE } from '../i18n/languages.ts';
 import { queryClient } from '../shared/query-client.ts';
 import { endSession, takeSessionEnd } from '../shared/session/session.ts';
 import { server } from './server.ts';
+
+// The default is one second, which is too short on a busy computer. A passing test waits no longer.
+configure({ asyncUtilTimeout: 5000 });
 
 // jsdom has neither, and Radix and React Router call them.
 vi.stubGlobal(

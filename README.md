@@ -138,7 +138,5 @@ Russian and Ukrainian letters and the underscore. It has capital letters only.
   a server with HTTPS.
 - **The end-to-end tests do not find a browser**: they use the installed Google
   Chrome.
-- **Unit tests time out**: some wait one second for the screen, which is too short
-  on a busy computer. Run them again with nothing heavy beside them.
 - **The browser console shows `504 (Outdated Optimize Dep)`** after an update of the packages or a
   second dev server in the same folder: restart `npm run dev` and reload the page.
