@@ -171,7 +171,6 @@ export const en = {
     team: 'Team {{number}}',
     teamSize: '{{size}} of {{max}}',
     myTeam: 'You are in this team',
-    joinTeam: 'Join team {{number}}',
     joinTeamShort: 'Join this team',
     noTeam: 'No team yet',
     seconds: '{{count}} s',

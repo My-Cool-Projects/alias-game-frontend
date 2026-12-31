@@ -38,7 +38,7 @@ describe('language menu', () => {
   it('changes the language of the page and remembers it', async () => {
     open('/');
     await userEvent.click(
-      await screen.findByRole('button', { name: 'Interface language: English' }),
+      await screen.findByRole('button', { name: 'Interface language: EN, English' }),
     );
     expect(screen.getByRole('menuitemradio', { name: 'English' })).toBeChecked();
     await userEvent.click(screen.getByRole('menuitemradio', { name: 'Українська' }));

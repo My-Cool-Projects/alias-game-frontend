@@ -168,7 +168,6 @@ export const ru: Translation = {
     team: 'Команда {{number}}',
     teamSize: '{{size}} из {{max}}',
     myTeam: 'Вы в этой команде',
-    joinTeam: 'Перейти в команду {{number}}',
     joinTeamShort: 'Перейти сюда',
     noTeam: 'Без команды',
     seconds: '{{count}} с',

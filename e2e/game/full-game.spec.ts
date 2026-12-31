@@ -142,7 +142,7 @@ test('four players play a game to the end', async ({ browser, headless, baseURL 
 
   await step('Two teams of two', async () => {
     for (const { page, team, nickname } of players) {
-      await button(page, `Join team ${team}`).click();
+      await button(page, `Join this team Team ${team}`).click();
       await expect(page.getByText('You are in this team')).toBeVisible();
       await viewer?.label(nickname, `team ${team}`);
     }
