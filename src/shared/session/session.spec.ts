@@ -85,6 +85,15 @@ describe('restoring the session', () => {
     expect(useSession.getState()).toEqual({ status: 'guest', endedBy: 'ended' });
   });
 
+  it('tells once that another device replaced the session', async () => {
+    localStorage.setItem(HINT, '1');
+    refuse('post', '/auth/refresh', 401, 'SESSION_REPLACED');
+    await restoreSession();
+    expect(useSession.getState()).toEqual({ status: 'guest', endedBy: 'replaced' });
+    // Otherwise every visit would ask again and lead to the login page.
+    expect(localStorage.getItem(HINT)).toBeNull();
+  });
+
   it('stays unknown when the server does not answer, so it can be asked again', async () => {
     server.use(
       http.post('*/api/v1/auth/refresh', () => new HttpResponse('Bad gateway', { status: 502 })),

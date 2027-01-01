@@ -18,6 +18,7 @@ The first version of the site. It needs the backend of the same version, 0.1.0.
 - The game goes on after a reload, a lost connection and a restart of the server.
 - The profile with the statistics of the player.
 - The interface in English, Russian and Ukrainian, from phones to 8K monitors.
+- The privacy policy in the three languages.
 - An image and Compose files for the dev and prod servers.
 
 ### Accessibility

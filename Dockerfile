@@ -8,6 +8,9 @@ COPY package.json package-lock.json ./
 # Without the scripts: "prepare" sets up the git hooks.
 RUN npm ci --ignore-scripts
 COPY . .
+# Public: both are shown on the privacy page.
+ARG VITE_OPERATOR_NAME
+ARG VITE_OPERATOR_EMAIL
 RUN npm run build
 
 FROM busybox:stable

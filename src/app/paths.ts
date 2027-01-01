@@ -1,6 +1,7 @@
 export const PATHS = {
   home: '/',
   rules: '/rules',
+  privacy: '/privacy',
   createRoom: '/create',
   room: '/room/:code',
   profile: '/profile',

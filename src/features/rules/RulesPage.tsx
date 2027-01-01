@@ -6,6 +6,7 @@ import { ButtonLink } from '../../shared/ui/ButtonLink.tsx';
 import { PaintedText } from '../../shared/ui/PaintedText.tsx';
 import { Panel } from '../../shared/ui/Panel.tsx';
 import { TextLink } from '../../shared/ui/TextLink.tsx';
+import { TitledList } from '../../shared/ui/TitledList.tsx';
 import { useDocumentTitle } from '../../shared/use-document-title.ts';
 
 type ListSection = 'teams' | 'turn' | 'offline' | 'forbidden' | 'answers' | 'win';
@@ -13,13 +14,10 @@ type ListSection = 'teams' | 'turn' | 'offline' | 'forbidden' | 'answers' | 'win
 function RuleList({ section }: { section: ListSection }) {
   const { t } = useTranslation();
   return (
-    <Panel title={t(`rules.${section}.title`)}>
-      <ul className="flex list-disc flex-col gap-2 pl-5">
-        {t(`rules.${section}.items`, { returnObjects: true }).map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    </Panel>
+    <TitledList
+      title={t(`rules.${section}.title`)}
+      items={t(`rules.${section}.items`, { returnObjects: true })}
+    />
   );
 }
 

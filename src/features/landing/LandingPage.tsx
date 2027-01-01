@@ -44,6 +44,7 @@ export function LandingPage() {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
         <ButtonLink to={PATHS.register}>{t('createAccount')}</ButtonLink>
         <TextLink to={PATHS.rules}>{t('landing.allRules')}</TextLink>
+        <TextLink to={PATHS.privacy}>{t('privacy.link')}</TextLink>
       </div>
     </>
   );

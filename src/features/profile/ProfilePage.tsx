@@ -9,6 +9,7 @@ import { buttonStyles } from '../../shared/ui/button-styles.ts';
 import { ButtonLink } from '../../shared/ui/ButtonLink.tsx';
 import { PaintedText } from '../../shared/ui/PaintedText.tsx';
 import { Panel } from '../../shared/ui/Panel.tsx';
+import { TextLink } from '../../shared/ui/TextLink.tsx';
 import { useDocumentTitle } from '../../shared/use-document-title.ts';
 import { logout } from '../auth/auth-api.ts';
 import { ProfileForm } from './ProfileForm.tsx';
@@ -42,6 +43,9 @@ export function ProfilePage() {
           <LoadState error={error} loading={t('profile.loading')} retry={() => void refetch()} />
         )}
         <LogoutButton />
+        <p>
+          <TextLink to={PATHS.privacy}>{t('privacy.link')}</TextLink>
+        </p>
       </Panel>
     </div>
   );

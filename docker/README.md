@@ -15,10 +15,16 @@ for the built app.
 ## Publish a version
 
 ```bash
-docker build -t <image>:<tag> .                # then push it to the registry
+# then push it to the registry
+docker build -t <image>:<tag> \
+  --build-arg VITE_OPERATOR_NAME="<who runs the site>" \
+  --build-arg VITE_OPERATOR_EMAIL="<address for questions about data>" .
 cp docker/prod/.env.example docker/prod/.env   # on the server, once; set the values
 docker compose -f docker/prod/docker-compose.yml run --rm web
 ```
+
+The operator is named on the privacy page, `/privacy`. Without both arguments the
+page says that it is a draft: do not open such a site to players.
 
 To go back, set the earlier `WEB_TAG` and run it again. Publish the backend
 first. Files of earlier versions stay in `assets/`, because open pages may still
