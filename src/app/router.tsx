@@ -58,6 +58,12 @@ export const routes: RouteObject[] = [
       { path: PATHS.home, loader: startLoader, Component: StartPage },
       { path: PATHS.rules, Component: RulesPage },
       {
+        path: PATHS.privacy,
+        lazy: async () => ({
+          Component: (await import('../features/privacy/PrivacyPage.tsx')).PrivacyPage,
+        }),
+      },
+      {
         path: PATHS.createRoom,
         loader: playerLoader,
         lazy: async () => ({

@@ -108,6 +108,96 @@ export const en = {
       ],
     },
   },
+  privacy: {
+    link: 'Privacy policy',
+    inNewTab: '(opens in a new tab)',
+    title: 'Privacy policy: Alias Online',
+    headline: 'Privacy',
+    updated: 'In force since January 1, 2027',
+    lead: 'Alias Online is a word game. We keep only what the game needs to work. There are no ads, no analytics and no trackers here, and we do not sell your data.',
+    draft: 'This is a draft: the name and the address of the operator are not filled in yet.',
+    collected: {
+      title: 'What we keep',
+      items: [
+        'Your account: email, nickname, interface language, the dates of registration and activation, and when you agreed to the processing of your data.',
+        'Your password only as a hash: we cannot see or recover the password itself.',
+        'Your games: rooms, teams, results, who explained and guessed which words, and your statistics.',
+        'Messages you write in the chat of a room.',
+        'Your logins: when each began and ends. We do not store which device it was.',
+        'Technical logs of the server: the IP address, the time and address of a request, the type of the browser.',
+      ],
+    },
+    purpose: {
+      title: 'What it is for',
+      items: [
+        'To run the game: your account, rooms, chat, score and statistics. We cannot provide the game without this.',
+        'To send emails that you ask for: activation, a new password, a change of the email. We do not send advertising.',
+        'To protect the game: limits on the number of requests, and the search for failures and abuse.',
+        'The basis is your consent, which you give at registration, and our interest in keeping the game safe and working.',
+      ],
+    },
+    sharing: {
+      title: 'Who sees it',
+      items: [
+        'Players of your room see your nickname, whether you are online, your team and your messages. They never see your email. Do not write personal things in the chat.',
+        'The company whose servers the game runs on, and the service that delivers our emails: only as much as their work needs.',
+        'Those who run the game have access to the database, in order to look after it.',
+        'State bodies, if the law obliges us to answer them.',
+      ],
+    },
+    retention: {
+      title: 'How long we keep it',
+      items: [
+        'The account, games, statistics and chat messages: until you ask us to delete them.',
+        'Records of logins and of links from emails: up to 7 days after they expire. A login lasts at most 30 days.',
+        'Technical logs: until newer entries push them out.',
+        'Backup copies may hold deleted data for some time, until newer copies replace them.',
+      ],
+    },
+    browser: {
+      title: 'What is kept in your browser',
+      items: [
+        'One cookie, “refreshToken”, keeps you logged in for up to 14 days. The site does not work for players without it. Scripts cannot read it.',
+        'The local storage of the browser holds the language, a mark that you are logged in, and the code of a room you were invited to.',
+        'There are no cookies of other sites.',
+      ],
+    },
+    rights: {
+      title: 'Your rights',
+      items: [
+        'You can change your nickname, email and password in your profile.',
+        'You can ask us for a copy of your data, for a correction or for deletion, and take your consent back. Write to us from the email of your account.',
+        'There is no button for it yet: a person handles each request, within 30 days.',
+        'Without the consent we cannot keep the account, so taking it back means deleting it.',
+        'If you think that we break the rules, you can complain to the data protection authority of your country.',
+      ],
+    },
+    security: {
+      title: 'How we protect it',
+      items: [
+        'The connection is encrypted. Passwords and the keys of logins are stored as hashes.',
+        'Only one device can be logged in to an account at a time.',
+        'No protection is perfect. If a leak puts you at risk, we will tell you by email.',
+      ],
+    },
+    children: {
+      title: 'Age',
+      items: [
+        'If you are under 16, play only with the consent of a parent or guardian.',
+        'If a child has registered without it, write to us and we will delete the account.',
+      ],
+    },
+    changes: {
+      title: 'Changes',
+      items: [
+        'If this policy changes, the new text and its date appear on this page. We will write about important changes by email.',
+      ],
+    },
+    contact: {
+      title: 'Contact',
+      text: '{{name}} is responsible for your data. Write to us about anything on this page:',
+    },
+  },
   connection: {
     lost: 'Reconnecting… Nothing can be sent for now.',
     outdated: 'The game has been updated. Reload the page to go on.',

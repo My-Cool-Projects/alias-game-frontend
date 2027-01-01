@@ -10,7 +10,16 @@ const SCREENS = [
   { name: '8K', width: 7680, height: 4320 },
 ];
 
-const PATHS = ['/', '/rules', '/nowhere', '/login', '/register', '/forgot', '/reset?token=x'];
+const PATHS = [
+  '/',
+  '/rules',
+  '/privacy',
+  '/nowhere',
+  '/login',
+  '/register',
+  '/forgot',
+  '/reset?token=x',
+];
 
 const CODE = 'K7P2QX9M';
 /** Rooms with a running game by who explains: the player, their team, the other team. */

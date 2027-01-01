@@ -51,6 +51,11 @@ export function RegisterPage() {
           label={t('auth.register.consent')}
           error={errors.dataConsent?.message}
         />
+        <p>
+          <TextLink to={PATHS.privacy} newTab>
+            {t('privacy.link')} <span className="sr-only">{t('privacy.inNewTab')}</span>
+          </TextLink>
+        </p>
         <FormError error={formError} />
         <SubmitButton isPending={isPending}>{t('auth.register.submit')}</SubmitButton>
       </form>

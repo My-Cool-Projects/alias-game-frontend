@@ -103,7 +103,7 @@ image `alias-api:e2e` stays, so that the next run starts faster.
 src/
 ├─ app/        router, layout, not found and error pages
 ├─ features/   one folder per part of the product: landing, rules, auth, home, lobby, chat, game,
-│              profile
+│              profile, privacy
 ├─ shared/     used by several features: UI, forms, API client, session, socket
 ├─ i18n/       languages and their texts
 └─ assets/     the wall font
