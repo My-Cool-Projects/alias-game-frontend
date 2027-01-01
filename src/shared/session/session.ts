@@ -97,6 +97,8 @@ async function renew(): Promise<void> {
     // Anything else (no network, 429, 5xx) says nothing about the session.
     if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
       endSession(endOf(error));
+      // The cookie, which all tabs share, is of no use any more, so do not ask at the next visit.
+      signedInHint.write(false);
     }
     throw error;
   } finally {
