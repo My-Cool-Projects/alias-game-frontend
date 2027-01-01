@@ -18,6 +18,23 @@ export default defineConfig(({ mode }) => {
       // The app calls its own origin, as behind the production proxy. Preview uses this too.
       proxy: { '/api': backendUrl, '/socket.io': { target: backendUrl, ws: true } },
     },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            // The libraries change rarely: after an update of the app, players keep them cached.
+            groups: [
+              {
+                name: 'react',
+                test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+                priority: 1,
+              },
+              { name: 'libraries', test: /node_modules/ },
+            ],
+          },
+        },
+      },
+    },
     test: {
       environment: 'jsdom',
       include: ['src/**/*.spec.{ts,tsx}'],

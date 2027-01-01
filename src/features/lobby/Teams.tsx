@@ -48,7 +48,8 @@ export function Teams({ room, myId }: { room: Room; myId: string }) {
               {!isMine && !isFull && (
                 <button
                   type="button"
-                  aria-label={t('lobby.joinTeam', { number: teamNo })}
+                  id={`join-${teamNo}`}
+                  aria-labelledby={`join-${teamNo} team-${teamNo}`}
                   aria-disabled={act.isPending}
                   onClick={() => {
                     if (!act.isPending) act.mutate({ event: 'team:join', teamNo });

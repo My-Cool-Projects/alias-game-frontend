@@ -1,6 +1,6 @@
 {
   "name": "alias-game-frontend",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Web client for Alias Online, a real-time multiplayer word-guessing game for two teams.",
   "private": true,
   "license": "SEE LICENSE IN LICENSE",

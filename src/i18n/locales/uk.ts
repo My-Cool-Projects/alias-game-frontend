@@ -168,7 +168,6 @@ export const uk: Translation = {
     team: 'Команда {{number}}',
     teamSize: '{{size}} з {{max}}',
     myTeam: 'Ви в цій команді',
-    joinTeam: 'Перейти до команди {{number}}',
     joinTeamShort: 'Перейти сюди',
     noTeam: 'Без команди',
     seconds: '{{count}} с',

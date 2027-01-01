@@ -23,7 +23,7 @@ export function TextField({ label, hint, error, ...input }: TextFieldProps) {
         id={id}
         aria-invalid={error ? true : undefined}
         aria-describedby={note ? `${id}-note` : undefined}
-        className={`h-12.5 w-full rounded-[0.9rem] border-2 bg-wall px-4 text-chalk placeholder:text-line ${error ? 'border-berry' : 'border-line'}`}
+        className={`h-12.5 w-full rounded-[0.9rem] border-2 bg-wall px-4 text-chalk placeholder:text-chalk-dim/75 ${error ? 'border-berry' : 'border-line'}`}
       />
       {note && (
         <p

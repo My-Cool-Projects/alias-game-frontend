@@ -61,7 +61,12 @@ export function RoundSummary({ summary, teams, rules, next }: RoundSummaryProps)
       </div>
       <Panel title={t('game.words')}>
         {words.length === 0 && <p>{t('game.noWordsShown')}</p>}
-        <ul className="flex max-h-[45dvh] flex-col gap-2 overflow-y-auto">
+        <ul
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari scrolls it by the keyboard only so.
+          tabIndex={0}
+          aria-label={t('game.words')}
+          className="flex max-h-[45dvh] flex-col gap-2 overflow-y-auto"
+        >
           {words.map(({ text, result }, index) => (
             <li key={index} className="flex items-center justify-between gap-4 text-chalk">
               <span

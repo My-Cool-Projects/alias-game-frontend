@@ -7,6 +7,8 @@ export function GuessedWords({ words, labelledBy }: { words: GuessedWord[]; labe
   return (
     <ul
       aria-labelledby={labelledBy}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari scrolls it by the keyboard only so.
+      tabIndex={0}
       className="-mx-1 flex max-h-26 flex-wrap gap-x-5 gap-y-1 overflow-x-hidden overflow-y-auto px-1 py-1.5 md:gap-x-7"
     >
       {words

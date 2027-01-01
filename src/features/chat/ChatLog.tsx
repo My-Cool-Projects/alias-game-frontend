@@ -20,21 +20,25 @@ export function ChatLog({ code, height = 'max-h-88', guessPoints = 0 }: ChatLogP
   const { messages, guessed, names } = useChat();
   const shown = useChat((state) => state.code) === code ? messages : [];
 
-  const box = useRef<HTMLUListElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const isAtEnd = useRef(true);
   useLayoutEffect(() => {
     if (box.current && isAtEnd.current) box.current.scrollTop = box.current.scrollHeight;
   }, [shown.length, guessed.length, height]);
 
   return (
-    <div role="log" aria-label={t('chat.title')}>
-      <ul
-        ref={box}
-        onScroll={({ currentTarget: { scrollHeight, scrollTop, clientHeight } }) => {
-          isAtEnd.current = scrollHeight - scrollTop - clientHeight < NEAR_END;
-        }}
-        className={`flex flex-col gap-1.5 overflow-x-hidden overflow-y-auto py-1.5 ${height}`}
-      >
+    <div
+      ref={box}
+      role="log"
+      aria-label={t('chat.title')}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Safari scrolls it by the keyboard only so.
+      tabIndex={0}
+      onScroll={({ currentTarget: { scrollHeight, scrollTop, clientHeight } }) => {
+        isAtEnd.current = scrollHeight - scrollTop - clientHeight < NEAR_END;
+      }}
+      className={`overflow-x-hidden overflow-y-auto ${height}`}
+    >
+      <ul className="flex flex-col gap-1.5 py-1.5">
         {shown.map(({ id, userId, kind, text }) => {
           const isRight = guessed.includes(id);
           return (

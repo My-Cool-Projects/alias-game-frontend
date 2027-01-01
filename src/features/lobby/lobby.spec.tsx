@@ -110,7 +110,7 @@ describe('the teams', () => {
 
   it('moves the player when the server says so', async () => {
     await openLobby();
-    await userEvent.click(screen.getByRole('button', { name: 'Join team 2' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Join this team Team 2' }));
     expect(fakeSocket.sent.at(-1)).toEqual({
       event: 'team:join',
       payload: { code: CODE, teamNo: 2 },
@@ -125,7 +125,7 @@ describe('the teams', () => {
   it('explains a refusal', async () => {
     await openLobby();
     fakeSocket.answer = () => ({ ok: false, code: 'TEAM_FULL' });
-    await userEvent.click(screen.getByRole('button', { name: 'Join team 2' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Join this team Team 2' }));
     expect(await screen.findByText(/The team is full/)).toBeVisible();
   });
 
@@ -134,7 +134,7 @@ describe('the teams', () => {
     const six = Array.from({ length: 6 }, (_, index) => player(`x${index}`, `P_${index}`, 2));
     receive('room:state', { ...room, version: 3, players: [room.players[0], ...six] });
     await waitFor(() => expect(group('Team 2').getByText('6 of 6')).toBeVisible());
-    expect(screen.queryByRole('button', { name: 'Join team 2' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Join this team Team 2' })).not.toBeInTheDocument();
   });
 });
 

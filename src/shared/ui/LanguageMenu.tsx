@@ -15,7 +15,8 @@ export function LanguageMenu() {
     <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger
         className={buttonStyles({ variant: 'outline' })}
-        aria-label={`${t('language')}: ${current.name}`}
+        // With the visible text, so that voice control finds the button by it.
+        aria-label={`${t('language')}: ${current.code.toUpperCase()}, ${current.name}`}
       >
         <span className="uppercase">{current.code}</span>
         <Chevron />
